@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ArchitectureMap } from "@/components/ArchitectureMap";
-import { projectMap } from "@/lib/map";
 
 export const metadata: Metadata = { title: "Architecture" };
 
@@ -12,19 +11,6 @@ export default function ArchitecturePage() {
         Choose a box to see what it does, or follow a flow step by step.
       </p>
       <ArchitectureMap />
-      <h2 className="mt-12 mb-3 text-2xl font-semibold">Progress</h2>
-      <ol className="border-t border-line">
-        {projectMap.phases.map((phase) => (
-          <li key={phase.n} className="grid gap-x-6 border-b border-line py-3 md:grid-cols-[14rem_6rem_1fr_1fr]">
-            <h3 className="text-lg font-semibold">
-              {phase.n}. {phase.en.title}
-            </h3>
-            <p className="font-semibold">{phase.status}</p>
-            <p>{phase.en.built.join(". ")}</p>
-            <p className="text-soft">{phase.en.tech.join(", ")}</p>
-          </li>
-        ))}
-      </ol>
     </>
   );
 }

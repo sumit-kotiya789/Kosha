@@ -57,9 +57,6 @@ for (const flow of flows) {
 phases.forEach((phase, index) => {
   assert.equal(phase.n, index);
   assert.ok(STATUSES.includes(phase.status), `phase ${index}: bad status`);
-  assert.equal(phase.en.built.length, phase.built.length, `phase ${index}: English list differs`);
-  assert.equal(phase.en.tech.length, phase.tech.length, `phase ${index}: English list differs`);
-  checkEnglish(`phase ${index}`, [phase.en.title, ...phase.en.built, ...phase.en.tech]);
 });
 
 const d = (text) => parseAmount(text);

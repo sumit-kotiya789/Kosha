@@ -17,7 +17,6 @@ type ProjectMap = {
   nodes: MapNode[];
   edges: { id: string; from: string; to: string; label: string }[];
   flows: { id: string; name: string; steps: { nodes: string[]; edges: string[]; call: string; en: { text: string; state: string[] } }[] }[];
-  phases: { n: number; status: Status; en: { title: string; built: string[]; tech: string[] } }[];
 };
 
 export const SOURCE_URL = "https://github.com/sumit-kotiya789/Kosha";
