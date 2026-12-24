@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosha: project map</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f3f5f4, #14191a);
+    --card: light-dark(#ffffff, #1d2425);
+    --ink: light-dark(#1b2426, #e8eeed);
+    --soft: light-dark(#55646a, #a3b2b4);
+    --line: light-dark(#cfd8d8, #36423f);
+    --zone: light-dark(#e6ecea, #192021);
+    --cloth: #9b1c2b;
+    --active: light-dark(#9b1c2b, #ff8d92);
+    --active-bg: light-dark(#fbecec, #3a1f23);
+    --pending: light-dark(#55646a, #a3b2b4);
+    --building: light-dark(#8a5300, #f2b84b);
+    --done: light-dark(#13693f, #6fd39d);
+    --head: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+    --mono: Consolas, ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  h1, h2, h3 { font-family: var(--head); line-height: 1.2; margin: 0; text-wrap: balance; }
+  h2 { font-size: 1.5rem; }
+  p { margin: 0; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 40px 0 0; }
+  main { padding-bottom: 64px; }
+  .lead { color: var(--soft); max-width: 68ch; margin-top: 6px; }
+
+  /* Header: red cloth cover with white thread, like a bahi-khata ledger */
+  header { background: var(--cloth); color: #fff; }
+  header .wrap { padding-top: 24px; padding-bottom: 22px; }
+  header::after {
+    content: ""; display: block; height: 10px;
+    background: repeating-linear-gradient(115deg, #fff 0 3px, transparent 3px 18px);
+    opacity: .85;
+  }
+  h1 { font-size: 2.25rem; }
+  .notice { margin-top: 14px; font-weight: 600; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible, .map-scroll:focus-visible {
+    outline: 3px solid var(--active); outline-offset: 2px;
+  }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+  .bar button, .steps button {
+    min-height: 44px; padding: 8px 16px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--card);
+  }
+  .bar button[aria-pressed="true"], .steps .next { background: var(--cloth); border-color: var(--cloth); color: #fff; }
+  .steps button:disabled { opacity: .45; cursor: default; }
+
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  .map-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .map { position: relative; min-width: 860px; aspect-ratio: 1000 / 600; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .zone { position: absolute; background: var(--zone); border-radius: 8px; }
+  .zone span { position: absolute; right: 10px; bottom: 4px; font-size: 12px; color: var(--soft); }
+  .edge { stroke: var(--soft); stroke-width: 1.5; fill: none; }
+  .edge.on { stroke: var(--active); stroke-width: 3; }
+  .edge-label {
+    position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    font-size: 12px; line-height: 1.2; padding: 1px 5px; border-radius: 3px;
+    background: var(--card); color: var(--soft);
+  }
+  .edge-label.on { color: var(--active); font-weight: 600; }
+  .node {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2px 4px; border-radius: 6px; border: 1.5px solid var(--soft); background: var(--card);
+    font-family: var(--head); font-size: 15px; line-height: 1.25;
+  }
+  .node:hover { border-color: var(--active); }
+  .node.on { border-color: var(--active); box-shadow: 0 0 0 2px var(--active); background: var(--active-bg); }
+  .flowing :is(.node, .edge-label, .edge):not(.on) { opacity: .4; }
+
+  .status { font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; font-weight: 600; }
+  .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; border: 2px solid currentColor; }
+  .status.building::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .status.done::before { background: currentColor; }
+  .pending { color: var(--pending); } .building { color: var(--building); } .done { color: var(--done); }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .panel h3 { font-size: 1.3rem; }
+  .panel dl { margin: 14px 0 0; }
+  .panel dt, .label { font-weight: 600; font-size: 14px; color: var(--soft); margin-top: 12px; }
+  .panel dd { margin: 2px 0 0; }
+  .panel ul { margin: 2px 0 0; padding-left: 20px; }
+  code { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+  .call { display: block; margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--zone); }
+  .plan { margin-top: 12px; color: var(--building); font-size: 14px; }
+  summary { cursor: pointer; padding: 4px 0; }
+  .steps { display: flex; gap: 8px; margin-top: 18px; }
+  .steps button { flex: 1; }
+
+  .play { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; margin-top: 18px; }
+  .field { display: block; margin-bottom: 16px; }
+  .field span { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+  .field input { width: 100%; margin-top: 4px; font: inherit; }
+  .field input[type="text"] { min-height: 44px; padding: 8px 12px; border: 1px solid var(--soft); border-radius: 6px; background: var(--page); color: inherit; }
+  .field input[type="range"] { height: 32px; accent-color: var(--cloth); }
+  .result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px; margin: 0; }
+  .result dt { font-size: 14px; color: var(--soft); }
+  .result dd { margin: 0; font-family: var(--head); font-size: 1.35rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .stack { display: flex; height: 28px; margin-top: 22px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .stack i { min-width: 2px; }
+  .c-deposit { background: light-dark(#3c6e8f, #6fa8cc); } .c-yield { background: var(--done); } .c-fee { background: var(--active); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 14px; }
+  .key b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .error { color: var(--active); font-weight: 600; }
+
+  .timeline { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .timeline li { display: grid; grid-template-columns: 200px 120px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .timeline h3 { font-size: 1.05rem; }
+  .timeline small { display: block; color: var(--soft); font-size: 13px; }
+
+  @media (max-width: 1080px) { .board { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .map { min-width: 800px; }
+    .play, .timeline li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Kosha</h1>
+    <p>dUSD yield vault ka visual map: kaunsa hissa kya karta hai aur paisa kaise chalta hai.</p>
+    <p class="notice" id="notice"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="map-title">
+    <h2 id="map-title">Architecture map</h2>
+    <p class="lead">Kisi box par click karo to uski detail khulegi. Ya koi flow chuno aur Next se step by step chalo.</p>
+    <div class="bar" id="modes" role="group" aria-label="Map mode"></div>
+    <div class="board">
+      <div class="map-scroll" id="map-scroll" tabindex="0" role="region" aria-label="Architecture map, scroll sideways on small screens">
+        <div class="map" id="map"></div>
+      </div>
+      <div class="panel" id="panel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="play-title">
+    <h2 id="play-title">Share price playground</h2>
+    <p class="lead">Simplified model: ek depositor, poora yield unlocked, virtual share offset nahi. Solidity tests se comparison Phase 2 mein hoga, abhi nahi hua.</p>
+    <div class="panel play">
+      <form id="form">
+        <label class="field"><span>Deposit (dUSD)</span><input type="text" inputmode="decimal" id="deposit" value="100" autocomplete="off" aria-describedby="error"></label>
+        <label class="field"><span>Yield (dUSD)</span><input type="text" inputmode="decimal" id="yield" value="10" autocomplete="off" aria-describedby="error"></label>
+        <label class="field"><span>Withdrawal fee <output id="fee-text"></output></span><input type="range" id="fee" min="0" max="100" value="10"></label>
+        <p class="error" id="error" role="status"></p>
+      </form>
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="time-title">
+    <h2 id="time-title">Progress</h2>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+</main>
+
+<script src="architecture.js"></script>
+<script src="vault-model.js"></script>
+<script>
+  const map = globalThis.KOSHA_MAP;
+  const model = globalThis.KOSHA_MODEL;
+  const W = 1000, H = 600, NODE_W = 150, NODE_H = 62;
+  const STATUS_TEXT = { pending: "pending", building: "building now", done: "done" };
+  const $ = (id) => document.getElementById(id);
+  const nodeById = Object.fromEntries(map.nodes.map((node) => [node.id, node]));
+  const state = { nodeId: "vault", flow: null, step: 0 };
+
+  function el(tag, props = {}, ...children) {
+    const { style, ...rest } = props;
+    const node = Object.assign(document.createElement(tag), rest);
+    Object.assign(node.style, style);
+    node.append(...children);
+    return node;
+  }
+  const pct = (value, total) => `${(value / total) * 100}%`;
+  const status = (value) => el("span", { className: `status ${value}` }, STATUS_TEXT[value]);
+
+  // Point where the line between two box centres crosses the edge of the first box.
+  function exitPoint(from, to, gap) {
+    const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
+    const k = Math.min(NODE_W / 2 / Math.abs(dx), NODE_H / 2 / Math.abs(dy)) + gap / length;
+    return { x: from.x + dx * k, y: from.y + dy * k };
+  }
+
+  function drawMap() {
+    const box = $("map");
+    for (const zone of map.zones) {
+      box.append(el("div", { className: "zone", style: { left: pct(zone.x, W), top: pct(zone.y, H), width: pct(zone.w, W), height: pct(zone.h, H) } }, el("span", {}, zone.name)));
+    }
+    const lines = map.edges.map((edge) => {
+      const start = exitPoint(nodeById[edge.from], nodeById[edge.to], 2);
+      const end = exitPoint(nodeById[edge.to], nodeById[edge.from], 5);
+      edge.mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+      return `<line class="edge" data-edge="${edge.id}" x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" marker-end="url(#arrow)"/>`;
+    });
+    box.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+      </defs>${lines.join("")}</svg>`);
+    for (const edge of map.edges) {
+      const label = el("span", { className: "edge-label", style: { left: pct(edge.mid.x, W), top: pct(edge.mid.y, H) } }, edge.label);
+      label.dataset.edge = edge.id;
+      box.append(label);
+    }
+    for (const node of map.nodes) {
+      const button = el("button", {
+        type: "button", className: "node",
+        style: { left: pct(node.x, W), top: pct(node.y, H), width: pct(NODE_W, W), height: pct(NODE_H, H) },
+        onclick: () => { state.flow = null; state.nodeId = node.id; render(); },
+      }, node.name, status(node.status));
+      button.dataset.node = node.id;
+      box.append(button);
+    }
+  }
+
+  function drawModes() {
+    const modes = [{ id: null, name: "Explore" }, ...map.flows];
+    $("modes").append(...modes.map((mode) => {
+      const button = el("button", { type: "button", onclick: () => { state.flow = mode.id; state.step = 0; render(); } }, mode.name);
+      button.dataset.flow = mode.id ?? "";
+      return button;
+    }));
+  }
+
+  function nodePanel(node) {
+    const files = node.files.length
+      ? el("ul", {}, ...node.files.map((file) => el("li", {}, el("code", {}, file))))
+      : `Abhi koi file nahi. Phase ${node.phase} mein banegi.`;
+    return [
+      el("h3", {}, node.name), status(node.status),
+      el("dl", {},
+        el("dt", {}, "Kya hai"), el("dd", {}, node.kya),
+        el("dt", {}, "Kyun chahiye"), el("dd", {}, node.kyun),
+        el("dt", {}, "Technology"), el("dd", {}, el("strong", {}, node.tech.used), el("br"), node.tech.why),
+        el("dt", {}, "Kya reject kiya"), el("dd", {}, node.tech.rejected),
+        el("dt", {}, "Files"), el("dd", {}, files),
+        el("dt", {}, "Interview question"),
+        el("dd", {}, el("details", {}, el("summary", {}, node.q), el("p", {}, node.a))),
+      ),
+    ];
+  }
+
+  function flowPanel(flow, step) {
+    const last = flow.steps.length - 1;
+    const built = map.phases[flow.phase].status === "done";
+    const go = (change) => () => {
+      state.step += change;
+      render();
+      // The buttons were rebuilt, so put keyboard focus back on a usable one.
+      const name = change > 0 && state.step < last ? ".next" : state.step > 0 ? ".back" : ".next";
+      $("panel").querySelector(name).focus();
+    };
+    return [
+      el("h3", {}, flow.name),
+      el("p", { className: "label" }, `Step ${state.step + 1} of ${flow.steps.length}`),
+      ...(built ? [] : [el("p", { className: "plan" }, `Ye plan hai. Iska code Phase ${flow.phase} mein banega.`)]),
+      el("code", { className: "call" }, step.call),
+      el("p", { style: { marginTop: "12px" } }, step.text),
+      el("p", { className: "label" }, "State mein kya badla"),
+      el("ul", {}, ...step.state.map((line) => el("li", {}, line))),
+      el("div", { className: "steps" },
+        el("button", { type: "button", className: "back", disabled: state.step === 0, onclick: go(-1) }, "Back"),
+        el("button", { type: "button", className: "next", disabled: state.step === last, onclick: go(1) }, "Next"),
+      ),
+    ];
+  }
+
+  function render() {
+    const flow = map.flows.find((item) => item.id === state.flow);
+    const step = flow?.steps[state.step];
+    const active = flow ? step : { nodes: [state.nodeId], edges: [] };
+
+    $("map").classList.toggle("flowing", Boolean(flow));
+    for (const node of document.querySelectorAll("[data-node]")) node.classList.toggle("on", active.nodes.includes(node.dataset.node));
+    for (const edge of document.querySelectorAll("[data-edge]")) edge.classList.toggle("on", active.edges.includes(edge.dataset.edge));
+    for (const mode of document.querySelectorAll("[data-flow]")) mode.setAttribute("aria-pressed", mode.dataset.flow === (state.flow ?? ""));
+    $("panel").replaceChildren(...(flow ? flowPanel(flow, step) : nodePanel(nodeById[state.nodeId])));
+
+    // On small screens the map scrolls sideways: keep the active boxes in view.
+    const centre = active.nodes.reduce((sum, id) => sum + nodeById[id].x, 0) / active.nodes.length;
+    const scroller = $("map-scroll");
+    scroller.scrollLeft = (centre / W) * $("map").offsetWidth - scroller.clientWidth / 2;
+  }
+
+  function renderPlayground() {
+    const deposit = model.parseAmount($("deposit").value);
+    const yieldAmount = model.parseAmount($("yield").value);
+    const feeBps = BigInt($("fee").value);
+    $("fee-text").textContent = `${model.formatAmount((feeBps * model.UNIT) / 100n, 2)}%`;
+
+    const valid = deposit !== null && deposit > 0n && yieldAmount !== null;
+    $("error").textContent = valid ? "" : "Deposit 0 se bada number ho, yield 0 ya usse bada. Example: 100 ya 12.5";
+    if (!valid) return $("result").replaceChildren();
+
+    const quote = model.quote({ deposit, yieldAmount, feeBps });
+    // The fee comes out of the yield first, then out of the deposit.
+    const yieldKept = yieldAmount > quote.fee ? yieldAmount - quote.fee : 0n;
+    const depositKept = quote.payout - yieldKept;
+    const amount = (value) => `${model.formatAmount(value)} dUSD`;
+    const row = (name, value) => el("div", {}, el("dt", {}, name), el("dd", {}, value));
+    // Bar widths are drawing only, so Number is fine here. All amounts stay BigInt.
+    const part = (name, value) => el("i", { className: `c-${name}`, style: { flex: `${Number((value * 100000n) / quote.gross)} 0 0` } });
+    const key = (name, text) => el("span", {}, el("b", { className: `c-${name}` }), text);
+    $("result").replaceChildren(
+      el("dl", { className: "result" },
+        row("Shares mile", model.formatAmount(quote.shares)),
+        row("Share price", amount(quote.price)),
+        row("Fee", amount(quote.fee)),
+        row("Haath mein aaya", amount(quote.payout)),
+      ),
+      el("div", { className: "stack", ariaHidden: "true" }, part("deposit", depositKept), part("yield", yieldKept), part("fee", quote.fee)),
+      el("p", { className: "key" }, key("deposit", "Deposit wapas"), key("yield", "Yield jo mila"), key("fee", "Fee jo kati")),
+    );
+  }
+
+  function drawTimeline() {
+    $("timeline").append(...map.phases.map((phase) => {
+      const planned = phase.status === "pending";
+      return el("li", {},
+        el("h3", {}, `Phase ${phase.n}: ${phase.title}`), status(phase.status),
+        el("div", {}, el("small", {}, planned ? "Kya banega" : "Kya bana"), phase.built.join(". ")),
+        el("div", {}, el("small", {}, planned ? "Technology judegi" : "Technology judi"), phase.tech.join(", ")),
+      );
+    }));
+  }
+
+  $("notice").textContent = map.notice;
+  drawMap();
+  drawModes();
+  drawTimeline();
+  render();
+  renderPlayground();
+  $("form").addEventListener("input", renderPlayground);
+  $("form").addEventListener("submit", (event) => event.preventDefault());
+</script>
+</body>
+</html>
