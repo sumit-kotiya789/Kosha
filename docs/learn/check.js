@@ -1,4 +1,3 @@
-// Checks the map data and the playground maths. Run: node docs/learn/check.js
 const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
@@ -20,7 +19,6 @@ const nodeIds = idSet(nodes);
 const edgeIds = idSet(edges);
 idSet(flows);
 
-// --- Map data ---
 for (const node of nodes) {
   const required = [node.name, node.kya, node.kyun, node.tech.used, node.tech.why, node.tech.rejected, node.q, node.a];
   assert.ok(required.every(Boolean), `${node.id}: empty field`);
@@ -50,7 +48,6 @@ phases.forEach((phase, index) => {
   assert.ok(STATUSES.includes(phase.status), `phase ${index}: bad status`);
 });
 
-// --- Playground maths ---
 const d = (text) => parseAmount(text);
 const asha = quote({ deposit: d("100"), yieldAmount: d("10"), feeBps: 10n });
 assert.equal(asha.shares, d("100"));
@@ -58,10 +55,17 @@ assert.equal(asha.price, d("1.1"));
 assert.equal(asha.fee, d("0.11"));
 assert.equal(asha.payout, d("109.89"));
 
+const onePercent = quote({ deposit: d("250"), yieldAmount: d("7.5"), feeBps: 100n });
+assert.equal(onePercent.price, d("1.03"));
+assert.equal(onePercent.payout, d("254.925"));
+
+const noYield = quote({ deposit: d("1000"), yieldAmount: 0n, feeBps: 50n });
+assert.equal(noYield.price, d("1"));
+assert.equal(noYield.payout, d("995"));
+
 const noFee = quote({ deposit: d("100"), yieldAmount: d("10"), feeBps: 0n });
 assert.equal(noFee.payout, d("110"));
 
-// The fee rounds up: 1 wei out at 0.01% still costs 1 wei.
 assert.equal(quote({ deposit: 1n, yieldAmount: 0n, feeBps: 1n }).fee, 1n);
 assert.throws(() => quote({ deposit: 0n, yieldAmount: 0n, feeBps: 0n }), RangeError);
 assert.throws(() => quote({ deposit: 1n, yieldAmount: 0n, feeBps: MAX_FEE_BPS + 1n }), RangeError);

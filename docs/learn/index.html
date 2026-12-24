@@ -31,8 +31,6 @@
   section { padding: 40px 0 0; }
   main { padding-bottom: 64px; }
   .lead { color: var(--soft); max-width: 68ch; margin-top: 6px; }
-
-  /* Header: red cloth cover with white thread, like a bahi-khata ledger */
   header { background: var(--cloth); color: #fff; }
   header .wrap { padding-top: 24px; padding-bottom: 22px; }
   header::after {
@@ -131,7 +129,7 @@
 <header>
   <div class="wrap">
     <h1>Kosha</h1>
-    <p>dUSD yield vault ka visual map: kaunsa hissa kya karta hai aur paisa kaise chalta hai.</p>
+    <p>dUSDT yield vault ka visual map: kaunsa hissa kya karta hai aur paisa kaise chalta hai.</p>
     <p class="notice" id="notice"></p>
   </div>
 </header>
@@ -151,11 +149,11 @@
 
   <section aria-labelledby="play-title">
     <h2 id="play-title">Share price playground</h2>
-    <p class="lead">Simplified model: ek depositor, poora yield unlocked, virtual share offset nahi. Solidity tests se comparison Phase 2 mein hoga, abhi nahi hua.</p>
+    <p class="lead">Simplified model: ek depositor, poora yield unlocked, virtual share offset nahi. Iske numbers YieldVault.t.sol ke test_PlaygroundNumbers se match karte hain, 2 wei ke farak tak.</p>
     <div class="panel play">
       <form id="form">
-        <label class="field"><span>Deposit (dUSD)</span><input type="text" inputmode="decimal" id="deposit" value="100" autocomplete="off" aria-describedby="error"></label>
-        <label class="field"><span>Yield (dUSD)</span><input type="text" inputmode="decimal" id="yield" value="10" autocomplete="off" aria-describedby="error"></label>
+        <label class="field"><span>Deposit (dUSDT)</span><input type="text" inputmode="decimal" id="deposit" value="100" autocomplete="off" aria-describedby="error"></label>
+        <label class="field"><span>Yield (dUSDT)</span><input type="text" inputmode="decimal" id="yield" value="10" autocomplete="off" aria-describedby="error"></label>
         <label class="field"><span>Withdrawal fee <output id="fee-text"></output></span><input type="range" id="fee" min="0" max="100" value="10"></label>
         <p class="error" id="error" role="status"></p>
       </form>
@@ -189,8 +187,6 @@
   }
   const pct = (value, total) => `${(value / total) * 100}%`;
   const status = (value) => el("span", { className: `status ${value}` }, STATUS_TEXT[value]);
-
-  // Point where the line between two box centres crosses the edge of the first box.
   function exitPoint(from, to, gap) {
     const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
     const k = Math.min(NODE_W / 2 / Math.abs(dx), NODE_H / 2 / Math.abs(dy)) + gap / length;
@@ -256,7 +252,7 @@
 
   function flowPanel(flow, step) {
     const last = flow.steps.length - 1;
-    const built = map.phases[flow.phase].status === "done";
+    const pending = [...new Set(flow.steps.flatMap((item) => item.nodes))].map((id) => nodeById[id]).filter((node) => node.status !== "done");
     const go = (change) => () => {
       state.step += change;
       render();
@@ -267,7 +263,7 @@
     return [
       el("h3", {}, flow.name),
       el("p", { className: "label" }, `Step ${state.step + 1} of ${flow.steps.length}`),
-      ...(built ? [] : [el("p", { className: "plan" }, `Ye plan hai. Iska code Phase ${flow.phase} mein banega.`)]),
+      ...(pending.length ? [el("p", { className: "plan" }, `Abhi baaki hai: ${pending.map((node) => node.name).join(", ")}`)] : []),
       el("code", { className: "call" }, step.call),
       el("p", { style: { marginTop: "12px" } }, step.text),
       el("p", { className: "label" }, "State mein kya badla"),
@@ -289,8 +285,6 @@
     for (const edge of document.querySelectorAll("[data-edge]")) edge.classList.toggle("on", active.edges.includes(edge.dataset.edge));
     for (const mode of document.querySelectorAll("[data-flow]")) mode.setAttribute("aria-pressed", mode.dataset.flow === (state.flow ?? ""));
     $("panel").replaceChildren(...(flow ? flowPanel(flow, step) : nodePanel(nodeById[state.nodeId])));
-
-    // On small screens the map scrolls sideways: keep the active boxes in view.
     const centre = active.nodes.reduce((sum, id) => sum + nodeById[id].x, 0) / active.nodes.length;
     const scroller = $("map-scroll");
     scroller.scrollLeft = (centre / W) * $("map").offsetWidth - scroller.clientWidth / 2;
@@ -307,12 +301,10 @@
     if (!valid) return $("result").replaceChildren();
 
     const quote = model.quote({ deposit, yieldAmount, feeBps });
-    // The fee comes out of the yield first, then out of the deposit.
     const yieldKept = yieldAmount > quote.fee ? yieldAmount - quote.fee : 0n;
     const depositKept = quote.payout - yieldKept;
-    const amount = (value) => `${model.formatAmount(value)} dUSD`;
+    const amount = (value) => `${model.formatAmount(value)} dUSDT`;
     const row = (name, value) => el("div", {}, el("dt", {}, name), el("dd", {}, value));
-    // Bar widths are drawing only, so Number is fine here. All amounts stay BigInt.
     const part = (name, value) => el("i", { className: `c-${name}`, style: { flex: `${Number((value * 100000n) / quote.gross)} 0 0` } });
     const key = (name, text) => el("span", {}, el("b", { className: `c-${name}` }), text);
     $("result").replaceChildren(

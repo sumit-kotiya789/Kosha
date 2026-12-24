@@ -1,18 +1,24 @@
 # Kosha
 
-A tokenized yield vault demo for BNB Smart Chain testnet, built on ERC-4626.
+A tokenized yield vault demo for BNB Smart Chain, built on ERC-4626.
 
-A user claims free demo tokens (dUSD), deposits them and receives vault shares.
+A user claims free demo tokens (dUSDT), deposits them and receives vault shares.
 When yield is added, each share is worth more. The user redeems shares for more
-dUSD than they deposited, minus a small withdrawal fee.
+dUSDT than they deposited, minus a small withdrawal fee.
 
-> **Testnet demo.** Tokens have no value. Yield is simulated: the owner funds it.
-> Nothing here is an offer or a promise of returns.
+> **Demo project.** dUSDT is a demo token. It is not Tether USDT and is not
+> affiliated with Tether. Yield is simulated: the owner funds it. Nothing here is
+> an offer or a promise of returns.
 
 ## Status
 
-Phase 0 of 7 is complete: repository setup and the visual project map. There are
-no contracts, no web app and no deployment yet.
+The demo token is live on BSC mainnet. The vault is written and unit tested, but
+not deployed. Fuzz and invariant tests, the security self-review and the web app
+are still to come.
+
+| Contract | BSC mainnet |
+| --- | --- |
+| DemoUSDT | [`0x95E39e3bB456F49078855C3d6Dee02563Ea286B0`](https://bscscan.com/address/0x95E39e3bB456F49078855C3d6Dee02563Ea286B0) |
 
 ## Visual map
 
@@ -22,6 +28,28 @@ The explanations are in Hinglish. To check the map data and the playground maths
 ```sh
 node docs/learn/check.js
 ```
+
+## Contracts
+
+`DemoUSDT` is an ERC-20 with a faucet. Each wallet can claim 1,000 dUSDT every 24
+hours. The owner can mint, and the total supply can never pass 1 billion. One
+person can claim from many wallets, which is acceptable for a token with no value.
+
+`YieldVault` is an ERC-4626 vault for dUSDT:
+
+- Yield unlocks linearly over 24 hours, so nobody can deposit just before it and
+  leave with it.
+- The withdrawal fee is 0.10% by default and can never be set above 1%.
+- Pausing stops deposits only. Withdrawals always work.
+- No function lets an admin take user funds. The contract is not upgradeable.
+
+```sh
+cd contracts
+npm install
+forge test
+```
+
+Set `BSC_RPC_URL` to also run the fork test against the deployed token.
 
 ## Layout
 

@@ -1,27 +1,19 @@
-// Single source of truth for the project map.
-// Used by docs/learn/index.html and later by the Next.js Architecture page.
-// Validate every change with: node docs/learn/check.js
-//
-// Rules:
-// - status is "pending", "building" or "done". Use "done" only when code exists and tests pass.
-// - files lists real paths from the repo root. Leave it empty until the file exists.
-// - x and y are the box centre on a 1000 x 600 canvas.
 globalThis.KOSHA_MAP = {
-  notice: "Testnet demo. Tokens have no value. Yield is simulated.",
+  notice: "Demo project. dUSDT is a demo token, not Tether USDT. Yield is simulated.",
 
   zones: [
     { name: "Browser", x: 222, y: 158, w: 196, h: 284 },
     { name: "Server", x: 502, y: 158, w: 478, h: 126 },
-    { name: "BSC testnet", x: 502, y: 308, w: 478, h: 276 },
+    { name: "BSC mainnet", x: 502, y: 308, w: 478, h: 276 },
   ],
 
   nodes: [
     {
       id: "user", name: "User", x: 95, y: 220, status: "pending", phase: 6,
-      kya: "Woh insaan jo demo dUSD claim karke vault mein rakhta hai. Admin bhi ek user hai, bas uske wallet ke paas roles hain.",
+      kya: "Woh insaan jo demo dUSDT claim karke vault mein rakhta hai. Admin bhi ek user hai, bas uske wallet ke paas roles hain.",
       kyun: "Har transaction user ke click aur signature se shuru hoti hai. User ke bina vault ek khaali contract hai.",
       tech: {
-        used: "Browser aur testnet wallet",
+        used: "Browser wallet",
         why: "Login ya password nahi chahiye. Wallet address hi pehchaan hai.",
         rejected: "Email aur password login: hume password sambhalne padte, aur contract ko unse koi matlab nahi.",
       },
@@ -108,30 +100,30 @@ globalThis.KOSHA_MAP = {
       a: "Woh galat balance ya preview dikha sakta hai, ya transaction aage na bheje. Lekin user ki signature ke bina transaction nahi bana sakta.",
     },
     {
-      id: "dusd", name: "dUSD token", x: 890, y: 370, status: "pending", phase: 1,
-      kya: "Demo ERC-20 token, 18 decimals. Har wallet claim() se 24 ghante mein ek baar 1,000 dUSD le sakta hai.",
+      id: "dusdt", name: "dUSDT token", x: 890, y: 370, status: "done", phase: 1,
+      kya: "Demo ERC-20 token, 18 decimals. Har wallet claim() se 24 ghante mein ek baar 1,000 dUSDT le sakta hai.",
       kyun: "Vault ko ek asset chahiye. Asli stablecoin hota to demo try karne ke liye paise lagte.",
       tech: {
-        used: "Solidity, OpenZeppelin ERC20",
+        used: "Solidity, OpenZeppelin ERC20Capped aur Ownable",
         why: "Jaana-maana base code. Hum sirf faucet aur supply cap likhte hain.",
-        rejected: "Testnet ka koi aur token: uski supply aur faucet hamare control mein nahi hote.",
+        rejected: "Purana TEST USDT token: usme claim() nahi hai, isliye naye user ko tokens nahi milte.",
       },
-      files: [],
+      files: ["contracts/src/DemoUSDT.sol", "contracts/test/DemoUSDT.t.sol"],
       q: "Ek insaan 100 wallets se claim kare to?",
       a: "Kar sakta hai. Contract address dekhta hai, insaan nahi. Token ki koi value nahi, isliye ye manzoor hai. Maximum supply kul minting ko rokti hai.",
     },
     {
-      id: "vault", name: "Yield vault", x: 890, y: 520, status: "pending", phase: 2,
-      kya: "ERC-4626 contract. dUSD leta hai aur badle mein shares deta hai. Yield aane par har share ki keemat badhti hai.",
+      id: "vault", name: "Yield vault", x: 890, y: 520, status: "done", phase: 2,
+      kya: "ERC-4626 contract. dUSDT leta hai aur badle mein shares deta hai. Yield aane par har share ki keemat badhti hai.",
       kyun: "Ye project ka dil hai. Iske bina ye hisaab nahi rehta ki pool mein kiska kitna hissa hai.",
       tech: {
         used: "Solidity, OpenZeppelin ERC4626 aur AccessControl",
         why: "Standard interface hai. Yield baantne ke liye users par loop nahi chalana padta.",
         rejected: "Har user ka yield alag se update karna: gas users ke saath badhti hai aur ek din block limit cross karti hai.",
       },
-      files: [],
+      files: ["contracts/src/YieldVault.sol", "contracts/test/YieldVault.t.sol", "contracts/test/YieldVaultFork.t.sol"],
       q: "Naya depositor purane depositor ka yield kyun nahi kha jata?",
-      a: "Use shares current price par milte hain. Vault mein 110 dUSD aur 100 shares hon, to price 1.10 hai. Ravi 110 dUSD deta hai aur 100 shares leta hai. Asha ke 100 shares ab bhi 110 dUSD ke hain.",
+      a: "Use shares current price par milte hain. Vault mein 110 dUSDT aur 100 shares hon, to price 1.10 hai. Ravi 110 dUSDT deta hai aur 100 shares leta hai. Asha ke 100 shares ab bhi 110 dUSDT ke hain.",
     },
     {
       id: "gha", name: "GitHub Actions", x: 320, y: 520, status: "pending", phase: 4,
@@ -173,58 +165,56 @@ globalThis.KOSHA_MAP = {
     { id: "api-rpc", from: "api", to: "rpc", label: "reads stats" },
     { id: "indexer-neon", from: "indexer", to: "neon", label: "saves events" },
     { id: "indexer-rpc", from: "indexer", to: "rpc", label: "eth_getLogs" },
-    { id: "rpc-dusd", from: "rpc", to: "dusd", label: "calls token" },
+    { id: "rpc-dusdt", from: "rpc", to: "dusdt", label: "calls token" },
     { id: "rpc-vault", from: "rpc", to: "vault", label: "calls vault" },
-    { id: "vault-dusd", from: "vault", to: "dusd", label: "moves dUSD" },
+    { id: "vault-dusdt", from: "vault", to: "dusdt", label: "moves dUSDT" },
     { id: "gha-vault", from: "gha", to: "vault", label: "tests contracts" },
     { id: "vercel-ui", from: "vercel", to: "ui", label: "hosts" },
     { id: "vercel-api", from: "vercel", to: "api", label: "hosts" },
   ],
 
-  // Numbers follow one story: Asha deposits 100, yield is 10, Ravi deposits 110.
-  // They ignore tiny rounding.
   flows: [
     {
-      id: "claim", name: "Claim", phase: 1,
+      id: "claim", name: "Claim",
       steps: [
         { nodes: ["user", "ui"], edges: ["user-ui"], call: "Claim button", text: "Asha website par Claim dabati hai.", state: ["Chain par abhi kuch nahi badla"] },
         { nodes: ["ui", "wallet"], edges: ["ui-wallet"], call: "claim()", text: "UI wallet se signature maangta hai. Wallet popup kholta hai.", state: ["Chain par abhi kuch nahi badla"] },
         { nodes: ["wallet", "rpc"], edges: ["wallet-rpc"], call: "eth_sendRawTransaction", text: "Asha approve karti hai. Wallet signed transaction RPC ko bhejta hai.", state: ["Transaction pending hai"] },
-        { nodes: ["rpc", "dusd"], edges: ["rpc-dusd"], call: "claim()", text: "Token contract do cheezein check karta hai: 24 ghante ho gaye, aur maximum supply bachi hai.", state: ["Asha ka balance: 0 se 1,000 dUSD", "Total supply 1,000 badhi", "Asha ka 24 ghante ka cooldown shuru"] },
+        { nodes: ["rpc", "dusdt"], edges: ["rpc-dusdt"], call: "claim()", text: "Token contract do cheezein check karta hai: 24 ghante ho gaye, aur maximum supply bachi hai.", state: ["Asha ka balance: 0 se 1,000 dUSDT", "Total supply 1,000 badhi", "Asha ka 24 ghante ka cooldown shuru"] },
         { nodes: ["ui", "rpc"], edges: ["ui-rpc"], call: "balanceOf(asha)", text: "UI naya balance chain se padhkar dikhata hai.", state: ["Sirf read, kuch nahi badla"] },
       ],
     },
     {
-      id: "deposit", name: "Deposit", phase: 2,
+      id: "deposit", name: "Deposit",
       steps: [
-        { nodes: ["ui", "rpc"], edges: ["ui-rpc"], call: "previewDeposit(100 dUSD)", text: "Asha 100 likhti hai. UI contract se poochta hai ki kitne shares milenge.", state: ["Sirf read, kuch nahi badla"] },
-        { nodes: ["wallet", "rpc", "dusd"], edges: ["wallet-rpc", "rpc-dusd"], call: "approve(vault, 100 dUSD)", text: "Asha vault ko sirf 100 dUSD lene ki ijazat deti hai. Unlimited nahi.", state: ["Vault ka allowance: 0 se 100 dUSD"] },
+        { nodes: ["ui", "rpc"], edges: ["ui-rpc"], call: "previewDeposit(100 dUSDT)", text: "Asha 100 likhti hai. UI contract se poochta hai ki kitne shares milenge.", state: ["Sirf read, kuch nahi badla"] },
+        { nodes: ["wallet", "rpc", "dusdt"], edges: ["wallet-rpc", "rpc-dusdt"], call: "approve(vault, 100 dUSDT)", text: "Asha vault ko sirf 100 dUSDT lene ki ijazat deti hai. Unlimited nahi.", state: ["Vault ka allowance: 0 se 100 dUSDT"] },
         { nodes: ["wallet", "rpc", "vault"], edges: ["wallet-rpc", "rpc-vault"], call: "depositWithMinShares(...)", text: "Doosri transaction. Shares minimum se kam banein to vault poori transaction revert karta hai.", state: ["Vault pause hota to yahin revert hota"] },
-        { nodes: ["vault", "dusd"], edges: ["vault-dusd"], call: "transferFrom(asha, vault, 100 dUSD)", text: "Vault ijazat use karke Asha se dUSD leta hai.", state: ["Asha: 100 dUSD kam", "Vault: 0 se 100 dUSD", "Allowance: 100 se 0"] },
-        { nodes: ["vault"], edges: [], call: "_mint(asha, 100 shares)", text: "dUSD aane ke baad vault shares banata hai aur Deposit event nikalta hai.", state: ["Asha ke shares: 0 se 100", "Share price: 1.00 dUSD"] },
+        { nodes: ["vault", "dusdt"], edges: ["vault-dusdt"], call: "transferFrom(asha, vault, 100 dUSDT)", text: "Vault ijazat use karke Asha se dUSDT leta hai.", state: ["Asha: 100 dUSDT kam", "Vault: 0 se 100 dUSDT", "Allowance: 100 se 0"] },
+        { nodes: ["vault"], edges: [], call: "_mint(asha, 100 shares)", text: "dUSDT aane ke baad vault shares banata hai aur Deposit event nikalta hai.", state: ["Asha ke shares: 0 se 100", "Share price: 1.00 dUSDT"] },
       ],
     },
     {
-      id: "yield", name: "Yield unlock", phase: 2,
+      id: "yield", name: "Yield unlock",
       steps: [
-        { nodes: ["user", "wallet", "rpc", "vault"], edges: ["user-wallet", "wallet-rpc", "rpc-vault"], call: "distributeYield(10 dUSD)", text: "Admin yield bhejta hai. Vault dekhta hai ki caller ke paas YIELD_ROLE hai. Ye yield simulated hai, admin apne dUSD deta hai.", state: ["Role na ho to revert"] },
-        { nodes: ["vault", "dusd"], edges: ["vault-dusd"], call: "transferFrom(admin, vault, 10 dUSD)", text: "10 dUSD vault mein aa gaye, par abhi locked hain.", state: ["Vault balance: 100 se 110 dUSD", "Locked yield: 10 dUSD", "totalAssets(): 100, wahi ka wahi"] },
-        { nodes: ["vault"], edges: [], call: "totalAssets()", text: "12 ghante baad aadha yield khul gaya. Koi transaction nahi lagi, hisaab block ke time se hota hai.", state: ["Locked yield: 5 dUSD", "totalAssets(): 105 dUSD", "Share price: 1.05 dUSD"] },
-        { nodes: ["vault"], edges: [], call: "totalAssets()", text: "24 ghante baad poora yield khul gaya.", state: ["Locked yield: 0", "totalAssets(): 110 dUSD", "Share price: 1.10 dUSD"] },
-        { nodes: ["vault", "dusd"], edges: ["vault-dusd"], call: "deposit(110 dUSD, ravi)", text: "Ab Ravi 110 dUSD deta hai. Use 1.10 ke bhaav par 100 shares milte hain. Asha ka profit waisa hi hai.", state: ["Vault: 220 dUSD, 200 shares", "Share price: 1.10 dUSD"] },
+        { nodes: ["user", "wallet", "rpc", "vault"], edges: ["user-wallet", "wallet-rpc", "rpc-vault"], call: "distributeYield(10 dUSDT)", text: "Admin yield bhejta hai. Vault dekhta hai ki caller ke paas YIELD_ROLE hai. Ye yield simulated hai, admin apne dUSDT deta hai.", state: ["Role na ho to revert"] },
+        { nodes: ["vault", "dusdt"], edges: ["vault-dusdt"], call: "transferFrom(admin, vault, 10 dUSDT)", text: "10 dUSDT vault mein aa gaye, par abhi locked hain.", state: ["Vault balance: 100 se 110 dUSDT", "Locked yield: 10 dUSDT", "totalAssets(): 100, wahi ka wahi"] },
+        { nodes: ["vault"], edges: [], call: "totalAssets()", text: "12 ghante baad aadha yield khul gaya. Koi transaction nahi lagi, hisaab block ke time se hota hai.", state: ["Locked yield: 5 dUSDT", "totalAssets(): 105 dUSDT", "Share price: 1.05 dUSDT"] },
+        { nodes: ["vault"], edges: [], call: "totalAssets()", text: "24 ghante baad poora yield khul gaya.", state: ["Locked yield: 0", "totalAssets(): 110 dUSDT", "Share price: 1.10 dUSDT"] },
+        { nodes: ["vault", "dusdt"], edges: ["vault-dusdt"], call: "deposit(110 dUSDT, ravi)", text: "Ab Ravi 110 dUSDT deta hai. Use 1.10 ke bhaav par 100 shares milte hain. Asha ka profit waisa hi hai.", state: ["Vault: 220 dUSDT, 200 shares", "Share price: 1.10 dUSDT"] },
       ],
     },
     {
-      id: "redeem", name: "Redeem", phase: 2,
+      id: "redeem", name: "Redeem",
       steps: [
-        { nodes: ["ui", "rpc"], edges: ["ui-rpc"], call: "previewRedeem(100 shares)", text: "UI Asha ko sign karne se pehle fee dikhata hai. 110 dUSD par 0.10% fee 0.11 dUSD hai.", state: ["Sirf read: 109.89 dUSD milenge"] },
+        { nodes: ["ui", "rpc"], edges: ["ui-rpc"], call: "previewRedeem(100 shares)", text: "UI Asha ko sign karne se pehle fee dikhata hai. 110 dUSDT par 0.10% fee 0.11 dUSDT hai.", state: ["Sirf read: 109.89 dUSDT milenge"] },
         { nodes: ["wallet", "rpc", "vault"], edges: ["wallet-rpc", "rpc-vault"], call: "redeemWithMinAssets(...)", text: "Asha sign karti hai. Vault pause ho tab bhi ye chalta hai.", state: ["Payout minimum se kam ho to revert"] },
-        { nodes: ["vault"], edges: [], call: "_burn(asha, 100 shares)", text: "Vault pehle shares jalata hai, dUSD baad mein bhejta hai. Ye order reentrancy se bachata hai.", state: ["Asha ke shares: 100 se 0"] },
-        { nodes: ["vault", "dusd"], edges: ["vault-dusd"], call: "transfer(...)", text: "Vault do transfer karta hai: payout Asha ko, fee uske recipient ko.", state: ["Asha: 109.89 dUSD aaye", "Fee recipient: 0.11 dUSD aaye", "Withdraw event nikla"] },
+        { nodes: ["vault"], edges: [], call: "_burn(asha, 100 shares)", text: "Vault pehle shares jalata hai, dUSDT baad mein bhejta hai. Ye order reentrancy se bachata hai.", state: ["Asha ke shares: 100 se 0"] },
+        { nodes: ["vault", "dusdt"], edges: ["vault-dusdt"], call: "transfer(...)", text: "Vault do transfer karta hai: payout Asha ko, fee uske recipient ko.", state: ["Asha: 109.89 dUSDT aaye", "Fee recipient: 0.11 dUSDT aaye", "Withdraw event nikla"] },
       ],
     },
     {
-      id: "sync", name: "Event sync", phase: 5,
+      id: "sync", name: "Event sync",
       steps: [
         { nodes: ["user", "ui", "api"], edges: ["user-ui", "ui-api"], call: "History request", text: "Asha History page kholti hai. UI API se uski history maangta hai.", state: ["API wallet address validate karta hai"] },
         { nodes: ["api", "indexer", "neon"], edges: ["api-indexer", "indexer-neon"], call: "last synced block", text: "Indexer lock leta hai aur padhta hai ki pichhli baar kahan ruka tha.", state: ["Lock laga: doosra sync saath nahi chalega"] },
@@ -237,10 +227,10 @@ globalThis.KOSHA_MAP = {
 
   phases: [
     { n: 0, title: "Setup", status: "done", built: ["Repo layout, .gitignore aur .env.example", "Ye visual map, playground aur uska check script"], tech: ["Git", "HTML, CSS, JavaScript", "Node.js (check script)"] },
-    { n: 1, title: "Token", status: "pending", built: ["DemoUSD contract aur unit tests"], tech: ["Solidity", "Foundry", "OpenZeppelin"] },
-    { n: 2, title: "Vault", status: "pending", built: ["YieldVault contract, tests pehle"], tech: ["ERC-4626", "AccessControl"] },
+    { n: 1, title: "Token", status: "done", built: ["DemoUSDT contract: claim, cooldown, owner mint, supply cap", "10 unit tests"], tech: ["Solidity", "Foundry", "OpenZeppelin"] },
+    { n: 2, title: "Vault", status: "done", built: ["YieldVault contract: shares, fee, dheere khulta yield, roles, pause", "38 unit tests aur mainnet fork test"], tech: ["ERC-4626", "AccessControl", "Fork testing"] },
     { n: 3, title: "Security", status: "pending", built: ["Fuzz, invariant aur attack tests", "Self-review document"], tech: ["Foundry invariant testing", "Slither"] },
-    { n: 4, title: "CI aur testnet deploy", status: "pending", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC testnet"] },
+    { n: 4, title: "CI aur mainnet deploy", status: "pending", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC mainnet"] },
     { n: 5, title: "Indexer aur API", status: "pending", built: ["Event sync, history aur stats API"], tech: ["Next.js", "Ethers.js v6", "Neon Postgres", "Drizzle ORM"] },
     { n: 6, title: "Frontend", status: "pending", built: ["Vault, History, Admin aur Architecture pages"], tech: ["React", "Tailwind CSS"] },
     { n: 7, title: "Ship", status: "pending", built: ["Live site, poora README, interview prep"], tech: ["Vercel"] },

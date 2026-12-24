@@ -11,7 +11,7 @@
 
 System ke teen hisse hain, aur teeno ka kaam alag hai.
 
-**1. Chain (sach yahan hai).** dUSD token aur vault BSC par rehte hain. Kiska kitna
+**1. Chain (sach yahan hai).** dUSDT token aur vault BSC par rehte hain. Kiska kitna
 paisa hai, ye sirf contract jaanta hai. Website band ho jaye tab bhi user explorer
 se withdraw kar sakta hai.
 
@@ -47,7 +47,7 @@ Do raaste alag rakho:
                         |
              +----------+----------+
              v                     v
-        dUSD token <--------- Yield vault <--tests-- GitHub Actions
+        dUSDT token <--------- Yield vault <--tests-- GitHub Actions
 
  Upar ke saare boxes abhi pending hain.
  API history padhne ke liye Neon se seedha bhi baat karta hai.
@@ -69,10 +69,10 @@ Do raaste alag rakho:
 
 Playground mein deposit 100, yield 10, fee 0.10%:
 
-1. Khaali vault mein 100 dUSD se 100 shares bante hain.
-2. 10 yield aaya. Ab 110 dUSD / 100 shares = 1.10 dUSD per share.
-3. Fee = 110 x 0.10% = 0.11 dUSD. Fee upar ki taraf round hoti hai, vault ke haq mein.
-4. Payout = 110 - 0.11 = 109.89 dUSD.
+1. Khaali vault mein 100 dUSDT se 100 shares bante hain.
+2. 10 yield aaya. Ab 110 dUSDT / 100 shares = 1.10 dUSDT per share.
+3. Fee = 110 x 0.10% = 0.11 dUSDT. Fee upar ki taraf round hoti hai, vault ke haq mein.
+4. Payout = 110 - 0.11 = 109.89 dUSDT.
 
 `docs/learn/check.js` yahi numbers assert karta hai. Solidity se comparison Phase 2
 mein hoga, kyunki vault abhi bana nahi hai.
@@ -85,8 +85,9 @@ mein hoga, kyunki vault abhi bana nahi hai.
 - Slither install nahi hai. Latest 0.11.6 hai.
 - Solidity 0.9.0 aa chuka hai, par OpenZeppelin 5.7.0 ke `ERC4626.sol` mein
   `^0.8.24` likha hai. Matlab hume 0.8.x hi use karna hai.
-- `eth_getLogs` ek chhote test mein: BNB ke dono official testnet RPC ne 10 blocks par
-  bhi `limit exceeded` diya. PublicNode ne 1,000 blocks par jawab diya.
+- `eth_getLogs` BSC mainnet par: BNB ke official RPC ne 10 blocks par bhi
+  `limit exceeded` diya. PublicNode ne 1,000 blocks par jawab diya, par lagbhag
+  20 second lage. Phase 5 mein behtar RPC chunna hoga.
 
 ## Padhne wali files
 
@@ -97,5 +98,5 @@ mein hoga, kyunki vault abhi bana nahi hai.
 ## Check
 
 1. Neon database poora delete ho jaye, to user ka paisa kahan hai aur history kaise wapas aayegi?
-2. Asha ke paas 100 shares hain aur vault mein 110 dUSD hai. Ravi 55 dUSD deposit kare to use kitne shares milenge, aur kyun?
+2. Asha ke paas 100 shares hain aur vault mein 110 dUSDT hai. Ravi 55 dUSDT deposit kare to use kitne shares milenge, aur kyun?
 3. Admin page ka button chhupa dena security kyun nahi hai?
