@@ -19,7 +19,7 @@ export function WalletButton() {
   return (
     <>
       {account ? (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <span className="font-semibold tabular-nums" title={account}>
             {shortAddress(account)}
           </span>

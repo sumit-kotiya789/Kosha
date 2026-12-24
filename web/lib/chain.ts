@@ -17,6 +17,8 @@ export const provider = new JsonRpcProvider(request, CHAIN_ID, { staticNetwork: 
 const token = new Contract(TOKEN_ADDRESS, abi, provider);
 const vault = new Contract(VAULT_ADDRESS, abi, provider);
 
+export const UNLOCK_SECONDS = 24 * 60 * 60;
+
 const ONE_SHARE = 10n ** BigInt(SHARE_DECIMALS);
 
 export type Position = {

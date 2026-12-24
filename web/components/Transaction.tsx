@@ -43,9 +43,9 @@ export function TransactionStatus({ state }: { state: TxState }) {
   const hash = "hash" in state ? state.hash : undefined;
   const color = state.step === "done" ? "border-done" : state.step === "failed" ? "border-active" : "border-soft";
   return (
-    <div aria-live="polite">
+    <div aria-live="polite" className="empty:absolute">
       {state.step !== "idle" && (
-        <div data-step={state.step} className={`mt-4 border-l-4 bg-zone px-4 py-3 ${color}`}>
+        <div data-step={state.step} className={`border-l-4 bg-zone px-4 py-3 ${color}`}>
           <p className="font-semibold">{state.label}</p>
           <p>{describe(state)}</p>
           {hash && (

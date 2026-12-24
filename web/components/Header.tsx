@@ -18,9 +18,9 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:block focus:px-6 focus:py-3">
         Skip to content
       </a>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:gap-x-8 sm:px-6">
         <Link href="/" className="flex min-h-11 items-center font-head text-3xl leading-none font-semibold">
-          <span lang="hi" aria-hidden="true" className="mr-2 opacity-80">
+          <span lang="hi" aria-hidden="true" className="mr-2 hidden opacity-80 sm:inline">
             कोश
           </span>
           Kosha

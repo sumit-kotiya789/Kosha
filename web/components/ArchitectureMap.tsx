@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { type MapNode, projectMap } from "@/lib/map";
+import { type MapNode, projectMap, SOURCE_URL } from "@/lib/map";
 import { Button } from "./ui";
 
 const WIDTH = 1000;
@@ -64,7 +64,7 @@ export function ArchitectureMap() {
             ))}
           </div>
         </div>
-        <div aria-live="polite" className="rounded-lg border border-line bg-card p-5">
+        <div aria-live="polite" className="rounded-lg border border-line bg-card p-5 xl:row-span-2">
           {node && <NodeDetails node={node} />}
           {flow && step && view.kind === "flow" && (
             <>
@@ -73,9 +73,9 @@ export function ArchitectureMap() {
                 Step {view.step + 1} of {flow.steps.length}
               </p>
               <code className="mt-3 block rounded bg-zone px-3 py-2 text-sm wrap-anywhere">{step.call}</code>
-              <p className="mt-3">{step.text}</p>
+              <p className="mt-3">{step.en.text}</p>
               <ul className="mt-3 list-disc pl-5">
-                {step.state.map((line) => (
+                {step.en.state.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
@@ -90,6 +90,7 @@ export function ArchitectureMap() {
             </>
           )}
         </div>
+        {node && <NodeExtras node={node} />}
       </div>
     </>
   );
@@ -117,7 +118,7 @@ function Edges({ active, dimmed }: { active: string[]; dimmed: boolean }) {
             x2={line.end.x}
             y2={line.end.y}
             markerEnd="url(#arrow)"
-            className={line.on ? "stroke-active stroke-3" : dimmed ? "stroke-line stroke-[1.5]" : "stroke-soft stroke-[1.5]"}
+            className={line.on ? "flowing stroke-active stroke-3" : dimmed ? "stroke-line stroke-[1.5]" : "stroke-soft stroke-[1.5]"}
           />
         ))}
       </svg>
@@ -143,10 +144,10 @@ function boxEdge(from: MapNode, to: MapNode, gap: number) {
 
 function NodeDetails({ node }: { node: MapNode }) {
   const rows = [
-    ["Kya hai", node.kya],
-    ["Kyun chahiye", node.kyun],
-    ["Technology", `${node.tech.used}. ${node.tech.why}`],
-    ["Kya nahi chuna", node.tech.rejected],
+    ["What it is", node.en.what],
+    ["Why it is needed", node.en.why],
+    ["Technology", `${node.en.tech.used}. ${node.en.tech.why}`],
+    ["Not chosen", node.en.tech.rejected],
   ];
   return (
     <>
@@ -158,21 +159,30 @@ function NodeDetails({ node }: { node: MapNode }) {
             <dd>{text}</dd>
           </div>
         ))}
-        {node.files.length > 0 && (
-          <div className="mt-3">
-            <dt className="text-sm font-semibold text-soft">Files</dt>
-            {node.files.map((file) => (
-              <dd key={file}>
-                <code className="text-sm wrap-anywhere">{file}</code>
-              </dd>
-            ))}
-          </div>
-        )}
       </dl>
-      <details className="mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer font-semibold">{node.q}</summary>
-        <p className="mt-2">{node.a}</p>
-      </details>
     </>
+  );
+}
+
+function NodeExtras({ node }: { node: MapNode }) {
+  return (
+    <div className="grid gap-x-8 gap-y-5 rounded-lg border border-line bg-card p-5 md:grid-cols-2">
+      <div>
+        <h3 className="text-lg font-semibold">{node.en.q}</h3>
+        <p className="mt-1">{node.en.a}</p>
+      </div>
+      <div>
+        <h3 className="text-lg font-semibold">Source files</h3>
+        <ul className="mt-1">
+          {node.files.map((file) => (
+            <li key={file}>
+              <a href={`${SOURCE_URL}/blob/main/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center py-1 font-mono text-sm underline wrap-anywhere max-md:min-h-11">
+                {file}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

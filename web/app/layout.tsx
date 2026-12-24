@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Eczar, Mukta } from "next/font/google";
 import type { ReactNode } from "react";
 import { Alerts } from "@/components/Alerts";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { VaultProvider } from "@/lib/vault";
 import { WalletProvider } from "@/lib/wallet";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <main id="main" className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6">
               {children}
             </main>
+            <Footer />
           </VaultProvider>
         </WalletProvider>
       </body>

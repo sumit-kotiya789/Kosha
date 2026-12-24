@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-zone disabled:text-soft";
 
 export function Button({ tone = "main", className = "", ...props }: ComponentProps<"button"> & { tone?: "main" | "plain" }) {
   const colors = tone === "main" ? "border-cloth bg-cloth text-white enabled:hover:bg-[#7f1522]" : "border-line bg-card text-ink enabled:hover:border-active";

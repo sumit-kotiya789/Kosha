@@ -15,6 +15,13 @@ const idSet = (items) => {
   assert.equal(ids.size, items.length, "duplicate id");
   return ids;
 };
+const HINGLISH = /\b(hai|hain|nahi|kya|kyun|aur|mein|par|ke|ki|ka|se|ko)\b/i;
+const checkEnglish = (where, texts) => {
+  for (const text of texts) {
+    assert.ok(text, `${where}: empty English field`);
+    assert.ok(!HINGLISH.test(text), `${where}: Hinglish in the English text: ${text}`);
+  }
+};
 const nodeIds = idSet(nodes);
 const edgeIds = idSet(edges);
 idSet(flows);
@@ -22,6 +29,8 @@ idSet(flows);
 for (const node of nodes) {
   const required = [node.name, node.kya, node.kyun, node.tech.used, node.tech.why, node.tech.rejected, node.q, node.a];
   assert.ok(required.every(Boolean), `${node.id}: empty field`);
+  const { en } = node;
+  checkEnglish(node.id, [en.what, en.why, en.tech.used, en.tech.why, en.tech.rejected, en.q, en.a]);
   assert.ok(STATUSES.includes(node.status), `${node.id}: bad status`);
   assert.ok(phases.some((phase) => phase.n === node.phase), `${node.id}: bad phase`);
   if (node.status === "done") assert.ok(node.files.length > 0, `${node.id}: done but lists no files`);
@@ -35,6 +44,8 @@ for (const flow of flows) {
   flow.steps.forEach((step, index) => {
     const where = `${flow.id} step ${index + 1}`;
     assert.ok(step.call && step.text && step.state.length, `${where}: empty field`);
+    assert.equal(step.en.state.length, step.state.length, `${where}: English state differs`);
+    checkEnglish(where, [step.en.text, ...step.en.state]);
     for (const id of step.nodes) assert.ok(nodeIds.has(id), `${where}: unknown node ${id}`);
     for (const id of step.edges) {
       assert.ok(edgeIds.has(id), `${where}: unknown edge ${id}`);
@@ -46,6 +57,9 @@ for (const flow of flows) {
 phases.forEach((phase, index) => {
   assert.equal(phase.n, index);
   assert.ok(STATUSES.includes(phase.status), `phase ${index}: bad status`);
+  assert.equal(phase.en.built.length, phase.built.length, `phase ${index}: English list differs`);
+  assert.equal(phase.en.tech.length, phase.tech.length, `phase ${index}: English list differs`);
+  checkEnglish(`phase ${index}`, [phase.en.title, ...phase.en.built, ...phase.en.tech]);
 });
 
 const d = (text) => parseAmount(text);

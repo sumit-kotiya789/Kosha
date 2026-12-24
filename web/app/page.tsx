@@ -5,13 +5,17 @@ import { ClaimForm } from "@/components/ClaimForm";
 import { DepositForm } from "@/components/DepositForm";
 import { RedeemForm } from "@/components/RedeemForm";
 import { Choice, Entry, Ledger, Panel } from "@/components/ui";
+import { UNLOCK_SECONDS } from "@/lib/chain";
 import { formatDeduction, formatPercent, formatPrice, formatShares, formatTokens, formatWait } from "@/lib/format";
 import { useVault } from "@/lib/vault";
 
 export default function VaultPage() {
   return (
     <>
-      <SharePrice />
+      <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <SharePrice />
+        <YieldClock />
+      </div>
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div className="grid gap-6">
           <YourEntry />
@@ -39,6 +43,26 @@ function SharePrice() {
       <p className="max-w-[60ch] text-soft">
         Deposit dUSDT and you get shares. When yield unlocks, every share is worth more. Redeem shares to take your dUSDT back.
       </p>
+    </div>
+  );
+}
+
+function YieldClock() {
+  const { vault } = useVault();
+  const secondsLeft = vault ? Math.max(0, Number(vault.unlockEndsAt) - vault.time) : 0;
+  return (
+    <div className="border-l-4 border-active/50 pl-5">
+      <h2 className="text-xl font-medium text-soft">Yield unlock</h2>
+      {vault && secondsLeft > 0 ? (
+        <>
+          <progress max={UNLOCK_SECONDS} value={UNLOCK_SECONDS - secondsLeft} aria-label="Share of the yield that is unlocked" className="mt-2 block h-3 w-full" />
+          <p className="mt-2">
+            {formatTokens(vault.lockedYield)} still locked. Fully unlocked in {formatWait(secondsLeft)}.
+          </p>
+        </>
+      ) : (
+        <p className="mt-1">{vault ? "No yield is unlocking right now. " : ""}New yield unlocks evenly over 24 hours.</p>
+      )}
     </div>
   );
 }
@@ -79,16 +103,12 @@ function YourEntry() {
 
 function VaultEntry() {
   const { vault } = useVault();
-  const unlocking = vault !== null && vault.lockedYield > 0n;
   return (
     <Panel title="The vault">
       <Ledger>
         <Entry label="Held for depositors">{vault ? formatTokens(vault.totalAssets) : "–"}</Entry>
         <Entry label="Shares issued">{vault ? formatShares(vault.totalShares) : "–"}</Entry>
-        <Entry
-          label="Yield still locked"
-          note={unlocking ? `Fully unlocked in ${formatWait(Number(vault.unlockEndsAt) - vault.time)}` : "New yield unlocks over 24 hours"}
-        >
+        <Entry label="Yield still locked" note="Not part of the share price yet">
           {vault ? formatTokens(vault.lockedYield) : "–"}
         </Entry>
         <Entry label="Withdrawal fee" note="Never above 1%">
