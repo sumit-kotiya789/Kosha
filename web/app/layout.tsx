@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${eczar.variable} ${mukta.variable}`}>
+    <html lang="en" className={`${eczar.variable} ${mukta.variable}`} suppressHydrationWarning>
       <body className="font-sans text-base leading-relaxed">
         <WalletProvider>
           <VaultProvider>

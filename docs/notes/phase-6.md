@@ -80,6 +80,23 @@ buttons click kiye. Asli chain par koi transaction nahi gayi.
 "Mined but reverted" ke liye receipt ka status test mein badla gaya tha, kyunki asli revert UI pehle hi
 rok deta hai.
 
+### Asli mainnet par pehla deposit
+
+24 December 2026 ko admin wallet ne TokenPocket se, isi UI par, 100 dUSDT deposit kiye.
+
+| Kya | Value |
+| --- | --- |
+| Transaction | [`0x8cb92c60…793e`](https://bscscan.com/tx/0x8cb92c600234ef107846cd849ef7d6c4e64c05e3d48368a65f04a6624548793e) |
+| Block | 141186705 |
+| Gas | 117,919, yaani lagbhag 0.0000084 BNB |
+| Vault mein | 100 dUSDT |
+| Mile shares | 100 KVS |
+| Bacha hua approval | 0 |
+
+TokenPocket `<html>` tag par apna attribute lagata hai, isliye React hydration warning deta tha.
+`web/app/layout.tsx` mein `suppressHydrationWarning` se warning band hui. Ye sirf usi ek tag par lagta
+hai, andar ki asli galtiyan ab bhi dikhengi.
+
 ## Files to read
 
 1. `web/lib/transaction.ts`
