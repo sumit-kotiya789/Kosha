@@ -26,6 +26,16 @@ export const abi = new Interface([
   "function pause()",
   "function unpause()",
 
+  "event Deposit(address indexed sender, address indexed owner, uint256 assets, uint256 shares)",
+  "event Withdraw(address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares)",
+  "event Transfer(address indexed from, address indexed to, uint256 value)",
+  "event YieldDistributed(address indexed from, uint256 amount, uint256 lockedYield, uint256 unlockEndsAt)",
+  "event FeePaid(address indexed recipient, uint256 amount)",
+  "event FeeUpdated(uint256 oldBps, uint256 newBps)",
+  "event FeeRecipientUpdated(address indexed oldRecipient, address indexed newRecipient)",
+  "event Paused(address account)",
+  "event Unpaused(address account)",
+
   "error ClaimTooEarly(uint256 availableAt)",
   "error ERC20ExceededCap(uint256 increasedSupply, uint256 cap)",
   "error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)",

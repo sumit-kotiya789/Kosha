@@ -1,5 +1,5 @@
 import { Contract, FetchRequest, id, JsonRpcProvider } from "ethers";
-import deployments from "../../deployments.json";
+import deployments from "../../deployments.json" with { type: "json" };
 import { abi } from "./abi.ts";
 import { SHARE_DECIMALS } from "./format.ts";
 
@@ -8,6 +8,7 @@ export const EXPLORER_URL = "https://bscscan.com";
 export const PUBLIC_RPC_URL = "https://bsc-dataseed.bnbchain.org";
 export const TOKEN_ADDRESS = deployments[CHAIN_ID].dUSDT.address;
 export const VAULT_ADDRESS = deployments[CHAIN_ID].vault.address;
+export const VAULT_BLOCK = deployments[CHAIN_ID].vault.block;
 
 const request = new FetchRequest(process.env.NEXT_PUBLIC_BSC_RPC_URL || PUBLIC_RPC_URL);
 request.timeout = 15_000;
