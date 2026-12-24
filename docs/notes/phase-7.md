@@ -1,6 +1,6 @@
 # Phase 7: Ship
 
-Status: code tayyar. Vercel par deploy aur live test baaki.
+Status: site live hai: <https://kosha-pearl.vercel.app>. Naye wallet ka live test baaki.
 
 ## Kya badla
 
@@ -14,6 +14,14 @@ Status: code tayyar. Vercel par deploy aur live test baaki.
   RPC par ek hi call.
 - **`frame-ancestors 'none'`:** koi doosri site Kosha ko apne page ke andar chhupa kar user se click nahi karwa
   sakti (clickjacking).
+
+## UI ki safai
+
+- **Architecture page English mein:** Hinglish aur English dono `docs/learn/architecture.js` mein saath rehte hain.
+  `check.js` dekhta hai ki koi English text chhoota na ho.
+- **Yield unlock bar:** kitna yield khul chuka aur kitna time baaki, ye pehli screen par dikhta hai.
+- **Band button:** halka laal text padha nahi jaata tha. Ab slate rang hai.
+- **Footer:** source code, security review aur dono contracts ke links.
 
 ## Vercel ki settings
 
@@ -49,7 +57,9 @@ Status: code tayyar. Vercel par deploy aur live test baaki.
 
 | Step | Kya hona chahiye | Hua? |
 | --- | --- | --- |
-| `/api/health` | `ok: true` | baaki |
+| `/api/health` | `ok: true` | haan |
+| Vault, History, Admin, Architecture | 200, console mein 0 error | haan |
+| `/api/history` | chain ke 2 asli events | haan |
 | Naya wallet, claim | 1,000 dUSDT | baaki |
 | Approve aur deposit 100 | price ke hisaab se shares | baaki |
 | Admin se yield 5 | Yield still locked badhe | baaki |

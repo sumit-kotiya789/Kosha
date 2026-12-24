@@ -1,5 +1,7 @@
 # Kosha
 
+**Live demo: [kosha-pearl.vercel.app](https://kosha-pearl.vercel.app)**
+
 A tokenized yield vault demo for BNB Smart Chain, built on ERC-4626.
 
 A user claims free demo tokens (dUSDT), deposits them and receives vault shares.
@@ -13,7 +15,7 @@ dUSDT than they deposited, minus a small withdrawal fee.
 ## Status
 
 The demo token and the vault are live on BSC mainnet. The web app, its indexer and
-its API run locally. The public deployment is still to come.
+its API run on Vercel, with a Neon Postgres database.
 
 | Contract | BSC mainnet |
 | --- | --- |
@@ -40,8 +42,8 @@ flowchart LR
   api -- history --> db
 ```
 
-There is also an interactive map: open `docs/learn/index.html` in a browser. It needs
-no server and no internet. The explanations are in Hinglish.
+The [Architecture page](https://kosha-pearl.vercel.app/architecture) is an interactive
+version of this diagram. It explains every part and plays five flows step by step.
 
 ## Contracts
 
@@ -87,7 +89,7 @@ four pages:
 - **History:** the events of one wallet or of the whole vault.
 - **Admin:** add yield, pause deposits, change the fee and its recipient. Only
   shown to wallets that hold the role, and the contract checks it again.
-- **Architecture:** the same map as `docs/learn`.
+- **Architecture:** an interactive map of the project, with the source files of each part.
 
 Balances and prices are always read from the chain. Every approval is for the
 exact amount. Deposits and redemptions are cancelled if the result is more than
@@ -167,8 +169,8 @@ tests need an RPC and run locally.
 | --- | --- |
 | `contracts/` | Foundry project: Solidity source, tests, deploy scripts |
 | `web/` | Next.js app, API routes, indexer, database schema |
-| `docs/learn/` | Visual project map |
-| `docs/notes/` | Learning notes, one per phase |
+| `docs/learn/` | Data for the Architecture page, and an offline version in Hinglish |
+| `docs/notes/` | Learning notes in Hinglish, one per phase |
 | `docs/AUDIT.md` | Security self-review |
 
 ## Secrets
