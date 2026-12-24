@@ -12,8 +12,8 @@ dUSDT than they deposited, minus a small withdrawal fee.
 
 ## Status
 
-The demo token and the vault are live on BSC mainnet. The web app runs locally.
-Its History page, the indexer and the public deployment are still to come.
+The demo token and the vault are live on BSC mainnet. The web app, its indexer and
+its API run locally. The public deployment is still to come.
 
 | Contract | BSC mainnet |
 | --- | --- |
@@ -57,17 +57,22 @@ Set `BSC_RPC_URL` to also run the fork tests against the deployed contracts.
 
 Needs Node.js 22.18 or newer.
 
+Create `web/.env.local` with `DATABASE_URL`, the connection string of a PostgreSQL
+database such as a free one on Neon. Then:
+
 ```sh
 cd web
 npm install
+npm run db:migrate
 npm run dev
 ```
 
 Open `http://localhost:3000` in a browser with a wallet extension. The app has
-three pages:
+four pages:
 
 - **Vault:** claim dUSDT, deposit, redeem, and see the share price, the value of
   your shares and the fee before you sign.
+- **History:** the events of one wallet or of the whole vault.
 - **Admin:** add yield, pause deposits, change the fee and its recipient. Only
   shown to wallets that hold the role, and the contract checks it again.
 - **Architecture:** the same map as `docs/learn`.
@@ -82,6 +87,35 @@ npm run lint
 npm test
 npm run build
 ```
+
+The tests need no database: they run the real migration on an in-memory PostgreSQL.
+
+## Indexer and API
+
+There is no server that runs all the time. The History page asks for a sync, and
+one sync does this:
+
+1. Takes a lock in the database, so only one sync runs at a time.
+2. Reads the vault events in block ranges, starting at the deployment block or
+   where the last sync stopped, and ending 20 blocks behind the newest block.
+3. Saves the events of each range together with the block number in one database
+   transaction. A crash loses nothing and repeats nothing.
+4. Stops after 20 ranges. The page calls again until no blocks are left.
+
+The key of an event is chain ID, transaction hash and log index, so the same event
+can never be saved twice. Every sync also reads the last 500 blocks again, because
+some public nodes return an empty list for a block they do not have yet.
+
+| Route | Returns |
+| --- | --- |
+| `POST /api/sync` | Last block read and blocks left |
+| `GET /api/history?wallet=0x…&before=…` | 50 entries, newest first. Both parameters are optional |
+| `GET /api/stats` | Share price and totals from the chain, event totals from the database |
+| `GET /api/health` | 200 when the database and the RPC answer, otherwise 503 |
+
+Most public BSC endpoints refuse `eth_getLogs`. The default, Pocket Network, needs no
+key and is read 500 blocks at a time. BSC produces about 190,000 blocks a day, so for
+regular use set `BSC_RPC_URL` and `BSC_LOG_RANGE` to a provider with larger ranges.
 
 ## Security
 

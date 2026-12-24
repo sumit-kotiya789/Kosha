@@ -1,12 +1,13 @@
 # Phase 6: Frontend
 
-Status: Vault, Admin aur Architecture pages tayyar. History page Phase 5 (indexer) ke baad banega.
+Status: poora. History page Phase 5 ke saath juda, uski details [phase-5.md](phase-5.md) mein.
 
 UI ko Phase 5 se pehle banaya, taaki pehla deposit apni website se ho, Remix se nahi.
 
 ## Kya bana
 
 - **Vault page:** claim, approve, deposit, redeem, live share price, position ki value aur fee.
+- **History page:** ek wallet ya poore vault ke events.
 - **Admin page:** yield dena, fee, fee recipient, pause. Sirf role wale wallet ko dikhta hai.
 - **Architecture page:** wahi map jo `docs/learn` mein hai. Content ek hi file se aata hai.
 - **CI job `web`:** har push par lint, unit tests aur build.

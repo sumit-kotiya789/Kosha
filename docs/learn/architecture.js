@@ -35,7 +35,7 @@ globalThis.KOSHA_MAP = {
       a: "Nahi. Website sirf request bhejti hai. Wallet woh request user ko dikhata hai, aur user approve kare tabhi sign karta hai. Key wallet se bahar nahi aati.",
     },
     {
-      id: "ui", name: "Next.js UI", x: 320, y: 220, status: "building", phase: 6,
+      id: "ui", name: "Next.js UI", x: 320, y: 220, status: "done", phase: 6,
       kya: "Woh website jo user dekhta hai: Vault, History, Admin aur Architecture pages.",
       kyun: "Iske bina user ko explorer par haath se functions call karne padenge, bina fee preview aur bina saaf error message ke.",
       tech: {
@@ -43,12 +43,12 @@ globalThis.KOSHA_MAP = {
         why: "UI aur API ek hi project mein rehte hain aur saath deploy hote hain.",
         rejected: "Vite React SPA: API ke liye alag server chahiye hota.",
       },
-      files: ["web/app/page.tsx", "web/components/DepositForm.tsx", "web/components/RedeemForm.tsx", "web/components/AdminPanels.tsx", "web/lib/vault.tsx"],
+      files: ["web/app/page.tsx", "web/components/DepositForm.tsx", "web/components/RedeemForm.tsx", "web/components/AdminPanels.tsx", "web/components/HistoryBook.tsx", "web/lib/vault.tsx"],
       q: "Admin button chhupa diya. Kya admin function safe ho gaya?",
       a: "Nahi. Button chhupana sirf UX hai. Koi bhi contract ko seedha call kar sakta hai. Asli rok contract ka role check hai.",
     },
     {
-      id: "api", name: "API routes", x: 600, y: 220, status: "pending", phase: 5,
+      id: "api", name: "API routes", x: 600, y: 220, status: "done", phase: 5,
       kya: "Next.js ke server routes: vault stats, wallet ki history aur health check. Har input yahan validate hota hai.",
       kyun: "Database ka password browser mein nahi ja sakta. API browser aur database ke beech ki deewar hai.",
       tech: {
@@ -56,12 +56,12 @@ globalThis.KOSHA_MAP = {
         why: "UI ke saath ek hi codebase aur ek hi deploy.",
         rejected: "Alag Express server: hamesha chalne wali hosting chahiye hoti.",
       },
-      files: [],
+      files: ["web/app/api/sync/route.ts", "web/app/api/history/route.ts", "web/app/api/stats/route.ts", "web/app/api/health/route.ts", "web/server/history.ts"],
       q: "Balance database se kyun nahi dete?",
       a: "Database chain ki copy hai aur peeche chal sakti hai. Sach chain par hai, isliye balance aur share price seedha contract se padhte hain. Database sirf history ke liye hai.",
     },
     {
-      id: "indexer", name: "Indexer", x: 890, y: 220, status: "pending", phase: 5,
+      id: "indexer", name: "Indexer", x: 890, y: 220, status: "done", phase: 5,
       kya: "Server code jo chain se vault ke events padhkar database mein save karta hai. Request aane par chalta hai.",
       kyun: "Iske bina har History page ko shuru se saare blocks ke logs padhne padenge. Woh slow hai aur RPC ki limit cross karta hai.",
       tech: {
@@ -69,12 +69,12 @@ globalThis.KOSHA_MAP = {
         why: "Hamare paas hamesha chalne wala server nahi hai. Chhota sync har request par kaafi hai.",
         rejected: "The Graph: achha tool hai, par reorg aur idempotency khud sambhalna seekhne ko nahi milta.",
       },
-      files: [],
+      files: ["web/server/indexer.ts", "web/server/node.ts", "web/test/indexer.test.ts"],
       q: "Ek event do baar save na ho, ye kaise pakka karte ho?",
       a: "Unique key se: chain ID, transaction hash aur log index. Dobara insert ko database khud rok deta hai. Events aur naya block number ek hi database transaction mein save hote hain, isliye crash hone par dono saath wapas hote hain.",
     },
     {
-      id: "neon", name: "Neon Postgres", x: 890, y: 70, status: "pending", phase: 5,
+      id: "neon", name: "Neon Postgres", x: 890, y: 70, status: "done", phase: 5,
       kya: "Cloud PostgreSQL database. Isme vault ke events aur last synced block number rehte hain.",
       kyun: "Iske bina indexer ko yaad nahi rahega ki kahan tak padha tha, aur history har baar shuru se banani padegi.",
       tech: {
@@ -82,7 +82,7 @@ globalThis.KOSHA_MAP = {
         why: "Free plan hai. Drizzle SQL ke kareeb rehta hai aur TypeScript types deta hai.",
         rejected: "MongoDB: events ka shape fixed hai, aur unique key ke saath transaction Postgres mein seedha milta hai.",
       },
-      files: [],
+      files: ["web/server/schema.ts", "web/server/db.ts", "web/drizzle/0000_events.sql"],
       q: "Database delete ho jaye to kya user ka paisa gaya?",
       a: "Nahi. Paisa contract mein hai. Indexer deployment block se dobara padhkar poori history wapas bana lega.",
     },
@@ -95,7 +95,7 @@ globalThis.KOSHA_MAP = {
         why: "Provider badalna ho to code nahi, sirf config badlegi.",
         rejected: "Apna BSC node: bada disk aur server kharcha, demo ke liye zaroori nahi.",
       },
-      files: ["contracts/script/DeployVault.s.sol", "contracts/test/YieldVaultFork.t.sol", "web/lib/chain.ts"],
+      files: ["contracts/script/DeployVault.s.sol", "contracts/test/YieldVaultFork.t.sol", "web/lib/chain.ts", "web/server/node.ts"],
       q: "RPC jhooth bole to kya ho sakta hai?",
       a: "Woh galat balance ya preview dikha sakta hai, ya transaction aage na bheje. Lekin user ki signature ke bina transaction nahi bana sakta.",
     },
@@ -216,11 +216,11 @@ globalThis.KOSHA_MAP = {
     {
       id: "sync", name: "Event sync",
       steps: [
-        { nodes: ["user", "ui", "api"], edges: ["user-ui", "ui-api"], call: "History request", text: "Asha History page kholti hai. UI API se uski history maangta hai.", state: ["API wallet address validate karta hai"] },
+        { nodes: ["user", "ui", "api"], edges: ["user-ui", "ui-api"], call: "POST /api/sync", text: "Asha History page kholti hai. UI sabse pehle API ko naye events padhne ko bolta hai.", state: ["Database mein abhi kuch nahi badla"] },
         { nodes: ["api", "indexer", "neon"], edges: ["api-indexer", "indexer-neon"], call: "last synced block", text: "Indexer lock leta hai aur padhta hai ki pichhli baar kahan ruka tha.", state: ["Lock laga: doosra sync saath nahi chalega"] },
-        { nodes: ["indexer", "rpc"], edges: ["indexer-rpc"], call: "eth_getLogs(from, to)", text: "Indexer chhoti block range ke logs leta hai. Latest block se thoda peeche rukta hai, kyunki naye blocks badal sakte hain.", state: ["Database mein abhi kuch nahi badla"] },
+        { nodes: ["indexer", "rpc"], edges: ["indexer-rpc"], call: "eth_getLogs(from, to)", text: "Indexer 500 blocks ki range mein logs leta hai. Latest block se 20 block peeche rukta hai, kyunki naye blocks badal sakte hain.", state: ["Database mein abhi kuch nahi badla"] },
         { nodes: ["indexer", "neon"], edges: ["indexer-neon"], call: "one database transaction", text: "Events aur naya block number saath save hote hain. Dono honge ya koi nahi.", state: ["Naye events jude", "Last synced block aage badha", "Purana event dobara aaya to ignore"] },
-        { nodes: ["ui", "api", "neon"], edges: ["api-neon", "ui-api"], call: "history response", text: "API database se history padhkar UI ko deta hai.", state: ["Sirf read, kuch nahi badla"] },
+        { nodes: ["ui", "api", "neon"], edges: ["api-neon", "ui-api"], call: "GET /api/history?wallet=asha", text: "API wallet address validate karta hai, phir database se history padhkar UI ko deta hai.", state: ["Sirf read, kuch nahi badla"] },
       ],
     },
   ],
@@ -231,8 +231,8 @@ globalThis.KOSHA_MAP = {
     { n: 2, title: "Vault", status: "done", built: ["YieldVault contract: shares, fee, dheere khulta yield, roles, pause", "38 unit tests aur mainnet fork test"], tech: ["ERC-4626", "AccessControl", "Fork testing"] },
     { n: 3, title: "Security", status: "done", built: ["8 fuzz tests, 5 invariants, 3 attacks", "Slither run aur self-review document"], tech: ["Foundry fuzz aur invariant testing", "Slither"] },
     { n: 4, title: "CI aur mainnet deploy", status: "done", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC mainnet"] },
-    { n: 5, title: "Indexer aur API", status: "pending", built: ["Event sync, history aur stats API"], tech: ["Next.js", "Ethers.js v6", "Neon Postgres", "Drizzle ORM"] },
-    { n: 6, title: "Frontend", status: "building", built: ["Vault, Admin aur Architecture pages", "History page Phase 5 ke baad"], tech: ["React", "Tailwind CSS"] },
+    { n: 5, title: "Indexer aur API", status: "done", built: ["Event sync, history, stats aur health API", "11 indexer tests asli Postgres engine par"], tech: ["Next.js", "Ethers.js v6", "Neon Postgres", "Drizzle ORM"] },
+    { n: 6, title: "Frontend", status: "done", built: ["Vault, History, Admin aur Architecture pages"], tech: ["React", "Tailwind CSS"] },
     { n: 7, title: "Ship", status: "pending", built: ["Live site, poora README, interview prep"], tech: ["Vercel"] },
   ],
 };
