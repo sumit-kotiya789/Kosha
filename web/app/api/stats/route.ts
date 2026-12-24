@@ -1,7 +1,7 @@
 import { readSnapshot } from "@/lib/chain";
 import { db } from "@/server/db";
 import { readTotals } from "@/server/history";
-import { respond } from "@/server/respond";
+import { respond, SHARED_CACHE } from "@/server/respond";
 
 export async function GET() {
   return respond(async () => {
@@ -16,5 +16,5 @@ export async function GET() {
       paused: vault.paused,
       totals,
     };
-  });
+  }, SHARED_CACHE);
 }

@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   turbopack: { root: repoRoot },
   outputFileTracingRoot: repoRoot,
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+      ],
+    },
+  ],
 };
 
 export default nextConfig;

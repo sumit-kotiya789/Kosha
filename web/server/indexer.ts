@@ -59,7 +59,7 @@ export async function syncEvents(db: Database, node: ChainNode, range: number): 
   } finally {
     await db
       .update(syncState)
-      .set({ lockedUntil: caughtUp ? sql`now() + interval '10 seconds'` : UNLOCKED })
+      .set({ lockedUntil: caughtUp ? sql`now() + interval '30 seconds'` : UNLOCKED })
       .where(ours);
   }
 }

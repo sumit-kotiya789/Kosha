@@ -120,7 +120,7 @@ function Entries({ wallet, sync }: { wallet: string | null; sync: ReturnType<typ
         {blocksLeft
           ? `Reading the chain. ${blocksLeft.toLocaleString("en-US")} blocks left.`
           : book?.syncedBlock
-            ? `Read up to block ${book.syncedBlock.toLocaleString("en-US")}. A new transaction takes up to half a minute to appear.`
+            ? `Read up to block ${book.syncedBlock.toLocaleString("en-US")}. A new transaction takes up to a minute to appear.`
             : "Reading the chain."}
       </p>
       {failed && (
