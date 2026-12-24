@@ -2,7 +2,7 @@
 pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {DemoUSDT, ERC20Capped, Ownable} from "../src/DemoUSDT.sol";
+import {DemoUSDT, ERC20Capped, IERC20Errors, Ownable} from "../src/DemoUSDT.sol";
 
 contract DemoUSDTTest is Test {
     uint256 constant INITIAL_SUPPLY = 100_000_000e18;
@@ -107,5 +107,51 @@ contract DemoUSDTTest is Test {
 
         assertEq(token.balanceOf(asha), 100e18);
         assertEq(token.balanceOf(owner), INITIAL_SUPPLY - 100e18);
+    }
+
+    function test_TransferFromSpendsAllowance() public {
+        vm.prank(owner);
+        token.approve(asha, 50e18);
+        vm.prank(asha);
+        token.transferFrom(owner, ravi, 30e18);
+
+        assertEq(token.balanceOf(ravi), 30e18);
+        assertEq(token.allowance(owner, asha), 20e18);
+    }
+
+    function test_RevertWhen_TransferFromExceedsAllowance() public {
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InsufficientAllowance.selector, asha, 0, 1));
+        vm.prank(asha);
+        token.transferFrom(owner, asha, 1);
+    }
+
+    function test_RevertWhen_TransferExceedsBalance() public {
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InsufficientBalance.selector, asha, 0, 1));
+        vm.prank(asha);
+        token.transfer(ravi, 1);
+    }
+
+    function test_RevertWhen_ZeroAddressIsUsed() public {
+        vm.startPrank(owner);
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InvalidReceiver.selector, address(0)));
+        token.transfer(address(0), 1);
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InvalidReceiver.selector, address(0)));
+        token.mint(address(0), 1);
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InvalidSpender.selector, address(0)));
+        token.approve(address(0), 1);
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InvalidApprover.selector, address(0)));
+        token.transferFrom(address(0), asha, 0);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableInvalidOwner.selector, address(0)));
+        token.transferOwnership(address(0));
+    }
+
+    function test_OwnershipCanMoveAndBeRenounced() public {
+        vm.prank(owner);
+        token.transferOwnership(asha);
+        assertEq(token.owner(), asha);
+
+        vm.prank(asha);
+        token.renounceOwnership();
+        assertEq(token.owner(), address(0));
     }
 }

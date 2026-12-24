@@ -7,52 +7,10 @@ import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.so
 import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
 import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
-import {Test} from "forge-std/Test.sol";
-import {DemoUSDT} from "../src/DemoUSDT.sol";
 import {YieldVault} from "../src/YieldVault.sol";
+import {VaultFixture} from "./VaultFixture.sol";
 
-contract YieldVaultTest is Test {
-    uint256 constant SHARE = 1e24;
-
-    DemoUSDT token;
-    YieldVault vault;
-    address admin = makeAddr("admin");
-    address treasury = makeAddr("treasury");
-    address asha = makeAddr("asha");
-    address ravi = makeAddr("ravi");
-
-    function setUp() public {
-        token = new DemoUSDT();
-        vault = new YieldVault(IERC20(address(token)), admin, treasury);
-
-        address[3] memory users = [admin, asha, ravi];
-        for (uint256 i = 0; i < users.length; i++) {
-            token.transfer(users[i], 10_000e18);
-            vm.prank(users[i]);
-            token.approve(address(vault), type(uint256).max);
-        }
-    }
-
-    function _deposit(address user, uint256 assets) internal returns (uint256) {
-        vm.prank(user);
-        return vault.deposit(assets, user);
-    }
-
-    function _distribute(uint256 amount) internal {
-        vm.prank(admin);
-        vault.distributeYield(amount);
-    }
-
-    function _setFee(uint256 bps) internal {
-        vm.prank(admin);
-        vault.setFee(bps);
-    }
-
-    function _pause() internal {
-        vm.prank(admin);
-        vault.pause();
-    }
-
+contract YieldVaultTest is VaultFixture {
     function _expectMissingRole(bytes32 role) internal {
         vm.expectRevert(abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, asha, role));
         vm.prank(asha);

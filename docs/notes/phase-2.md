@@ -63,7 +63,7 @@ utne hi virtual shares hisaab mein hamesha maujood hain. Wahi attack:
 | Bina protection | 0 | 20,000 |
 | Hamara vault | 9,999.9975 | 5,000.00 (10,000 lagaye the) |
 
-Attacker aadha paisa kho deta hai. Ye hisaab abhi formula se hai. Attack test Phase 3 mein.
+Attacker aadha paisa kho deta hai. Phase 3 ke attack test mein yahi hua.
 
 **6 kyun?** 0 par bhi attack mehnga hai, par Asha ka nuksaan bada ho sakta hai. 6 par nuksaan
 0.0025 dUSDT hai. Isse bada offset sirf share ke numbers lambe karta hai.
@@ -148,7 +148,7 @@ Isiliye mainnet deploy se pehle Phase 3 zaroori hai.
 
 - FEE_ROLE bina delay ke fee 1% tak kar sakta hai. `redeemWithMinAssets` user ko bachata hai.
 - Sab log yield khulne se pehle nikal jaayein to bacha yield virtual shares mein phans sakta hai.
-- Fuzz, invariant, attack tests aur Slither abhi baaki hain. Vault mainnet par abhi deploy na karo.
+- Fuzz, invariant, attack tests aur Slither: `phase-3.md` dekho.
 
 ## Padhne wali files
 

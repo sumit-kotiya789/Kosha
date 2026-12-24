@@ -8,13 +8,43 @@ import {YieldVault} from "../src/YieldVault.sol";
 
 contract YieldVaultForkTest is Test {
     DemoUSDT constant TOKEN = DemoUSDT(0x95E39e3bB456F49078855C3d6Dee02563Ea286B0);
+    YieldVault constant VAULT = YieldVault(0xE88a4606cefB0d8EadE96E902D3f00D890283572);
 
-    function test_FullFlowWithDeployedToken() public {
+    function setUp() public {
         string memory rpcUrl = vm.envOr("BSC_RPC_URL", string(""));
         vm.skip(bytes(rpcUrl).length == 0);
         vm.createSelectFork(rpcUrl);
         assertEq(block.chainid, 56);
+    }
 
+    function test_DeployedVault() public {
+        assertEq(VAULT.asset(), address(TOKEN));
+        address asha = makeAddr("asha");
+        address treasury = VAULT.feeRecipient();
+
+        vm.startPrank(asha);
+        TOKEN.claim();
+        TOKEN.approve(address(VAULT), 100e18);
+        uint256 shares = VAULT.deposit(100e18, asha);
+        vm.stopPrank();
+
+        address operator = TOKEN.owner();
+        vm.startPrank(operator);
+        TOKEN.approve(address(VAULT), 10e18);
+        VAULT.distributeYield(10e18);
+        vm.stopPrank();
+        skip(24 hours);
+
+        uint256 preview = VAULT.previewRedeem(shares);
+        uint256 feesBefore = TOKEN.balanceOf(treasury);
+        assertGt(preview, 99.89e18);
+        vm.prank(asha);
+        assertEq(VAULT.redeem(shares, asha, asha), preview);
+        assertEq(TOKEN.balanceOf(asha), 900e18 + preview);
+        assertGt(TOKEN.balanceOf(treasury), feesBefore);
+    }
+
+    function test_FullFlowWithDeployedToken() public {
         address admin = TOKEN.owner();
         address treasury = makeAddr("treasury");
         address asha = makeAddr("asha");
