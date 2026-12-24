@@ -1,0 +1,30 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+keystores/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/**/31337/
+contracts/broadcast/**/dry-run/
+contracts/lcov.info
+
+# Node and Next.js
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+
+# Python (Slither)
+.venv/
+__pycache__/
+
+# OS and editor
+.DS_Store
+Thumbs.db
