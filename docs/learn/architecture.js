@@ -139,7 +139,7 @@ globalThis.KOSHA_MAP = {
       a: "Zaroori nahi. CI sirf wahi pakadta hai jo tests aur Slither check karte hain. Design ki galti ke liye review chahiye.",
     },
     {
-      id: "vercel", name: "Vercel", x: 320, y: 70, status: "pending", phase: 7,
+      id: "vercel", name: "Vercel", x: 320, y: 70, status: "building", phase: 7,
       kya: "Next.js app ki free hosting. UI aur API routes dono yahin chalte hain.",
       kyun: "Iske bina site sirf mere laptop par khulegi aur recruiter ko live link nahi milega.",
       tech: {
@@ -233,6 +233,6 @@ globalThis.KOSHA_MAP = {
     { n: 4, title: "CI aur mainnet deploy", status: "done", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC mainnet"] },
     { n: 5, title: "Indexer aur API", status: "done", built: ["Event sync, history, stats aur health API", "11 indexer tests asli Postgres engine par"], tech: ["Next.js", "Ethers.js v6", "Neon Postgres", "Drizzle ORM"] },
     { n: 6, title: "Frontend", status: "done", built: ["Vault, History, Admin aur Architecture pages"], tech: ["React", "Tailwind CSS"] },
-    { n: 7, title: "Ship", status: "pending", built: ["Live site, poora README, interview prep"], tech: ["Vercel"] },
+    { n: 7, title: "Ship", status: "building", built: ["Live site, poora README, interview prep"], tech: ["Vercel"] },
   ],
 };

@@ -22,14 +22,26 @@ its API run locally. The public deployment is still to come.
 
 Both have an exact source match on [Sourcify](https://sourcify.dev).
 
-## Visual map
+## How it fits together
 
-Open `docs/learn/index.html` in a browser. It needs no server and no internet.
-The explanations are in Hinglish. To check the map data and the playground maths:
-
-```sh
-node docs/learn/check.js
+```mermaid
+flowchart LR
+  user([User]) --> ui[Next.js UI]
+  ui -- asks to sign --> wallet[Wallet]
+  wallet -- signed transactions --> rpc[BSC RPC]
+  ui -- balances and price --> rpc
+  rpc --> vault[YieldVault]
+  rpc --> token[dUSDT]
+  vault -- moves tokens --> token
+  ui -- sync, history, stats --> api[API routes]
+  api --> indexer[Indexer]
+  indexer -- eth_getLogs --> rpc
+  indexer -- events and last block --> db[(Neon Postgres)]
+  api -- history --> db
 ```
+
+There is also an interactive map: open `docs/learn/index.html` in a browser. It needs
+no server and no internet. The explanations are in Hinglish.
 
 ## Contracts
 
@@ -115,7 +127,8 @@ some public nodes return an empty list for a block they do not have yet.
 
 Most public BSC endpoints refuse `eth_getLogs`. The default, Pocket Network, needs no
 key and is read 500 blocks at a time. BSC produces about 190,000 blocks a day, so for
-regular use set `BSC_RPC_URL` and `BSC_LOG_RANGE` to a provider with larger ranges.
+regular use set `BSC_RPC_URL` and `BSC_LOG_RANGE` to a provider with larger ranges. The
+free plan of NodeReal served 50,000 blocks per call when it was measured.
 
 ## Security
 
@@ -124,6 +137,29 @@ attack, a yield sandwich and a reentrancy attack against a deliberately weak
 vault and then against this one. Roles, trust assumptions, Slither findings and
 known limits are in [`docs/AUDIT.md`](docs/AUDIT.md). It is a self-review, not an
 independent audit.
+
+## Test results
+
+| Check | Result |
+| --- | --- |
+| Contract tests | 75 pass: 53 unit, 8 fuzz with 1,000 runs each, 5 invariants with 25,600 random calls each, 7 attack, 2 mainnet fork |
+| Coverage of `YieldVault.sol` | 100% of lines and branches |
+| Slither 0.11.6 | No vulnerability found, every finding explained in the review |
+| Web tests | 25 pass, 11 of them for the indexer |
+
+GitHub Actions runs the contract tests, the web tests and Slither on every push. The fork
+tests need an RPC and run locally.
+
+## Known limits
+
+- The vault is not upgradeable. A bug would need a new vault and a migration.
+- One admin wallet holds all four roles. A production vault would split them and use
+  a multisig.
+- Yield is simulated. It stops when the owner stops paying it in.
+- One person can claim dUSDT from many wallets.
+- History appears up to a minute after a transaction, because the indexer waits for
+  20 blocks and syncs at most every 30 seconds.
+- This is a self-review, not an independent audit.
 
 ## Layout
 
@@ -137,6 +173,6 @@ independent audit.
 
 ## Secrets
 
-Real `.env` files are ignored by git, and `.env.example` lists the variable
-names. The deployer key is never stored in this project: it lives in an
-encrypted Foundry keystore.
+Real `.env` files are ignored by git, and `.env.example` lists the variable names. No
+private key was ever part of this project: the contracts were deployed from a browser
+wallet.

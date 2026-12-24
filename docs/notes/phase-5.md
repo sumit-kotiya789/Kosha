@@ -48,7 +48,7 @@ Vault block 141172162 par deploy hua. Pehla poora sync block 141190720 tak gaya.
 4. **Padho:** 500 block ki range, `eth_getLogs`.
 5. **Save:** events aur naya `last_block` ek database transaction mein.
 6. **Repeat:** 20 range tak. Phir jawab: `{"lastBlock":141182161,"blocksLeft":8537}`.
-7. Page dobara bulata hai: `{"lastBlock":141190720,"blocksLeft":0}`. Kaam poora, 10 second ka aaram.
+7. Page dobara bulata hai: `{"lastBlock":141190720,"blocksLeft":0}`. Kaam poora, phir 30 second tak naya sync nahi.
 
 Do request, kul lagbhag 21 second, 18,559 blocks. Mile 2 events: 100 dUSDT deposit aur 10 dUSDT yield.
 
@@ -82,9 +82,9 @@ list aayi. Yaani peeche chal raha node "koi event nahi" bol sakta hai, aur hum e
 20 confirmations, aur har sync pichhle 500 block dobara padhta hai. Dobara padhna safe hai, kyunki insert
 idempotent hai.
 
-**Lamba gap:** 500 ki range se ek din ka gap 384 calls hai. NodeReal ke free plan ke docs 50,000 block ki
-range batate hain, yaani 4 calls. Key banne ke baad pehle BSC par naapna hai, phir `BSC_RPC_URL` aur
-`BSC_LOG_RANGE` set karna hai.
+**Lamba gap:** 500 ki range se ek din ka gap 384 calls hai. NodeReal ki free key se 50,000 block ek call mein
+mile (50,001 par error), yaani din bhar ka gap 4 calls. Isliye `BSC_RPC_URL` mein NodeReal ka URL aur
+`BSC_LOG_RANGE=50000`. Khaali list wali aadat NodeReal mein bhi hai, isliye bachav wahi rahega.
 
 ## Lock chhin jaye to?
 
