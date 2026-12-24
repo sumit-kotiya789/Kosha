@@ -9,7 +9,7 @@ globalThis.KOSHA_MAP = {
 
   nodes: [
     {
-      id: "user", name: "User", x: 95, y: 220, status: "pending", phase: 6,
+      id: "user", name: "User", x: 95, y: 220, status: "done", phase: 6,
       kya: "Woh insaan jo demo dUSDT claim karke vault mein rakhta hai. Admin bhi ek user hai, bas uske wallet ke paas roles hain.",
       kyun: "Har transaction user ke click aur signature se shuru hoti hai. User ke bina vault ek khaali contract hai.",
       tech: {
@@ -17,25 +17,25 @@ globalThis.KOSHA_MAP = {
         why: "Login ya password nahi chahiye. Wallet address hi pehchaan hai.",
         rejected: "Email aur password login: hume password sambhalne padte, aur contract ko unse koi matlab nahi.",
       },
-      files: [],
+      files: ["web/app/page.tsx", "web/app/admin/page.tsx"],
       q: "Is vault mein user ko kis par bharosa karna padta hai?",
       a: "Contract ke code par aur role rakhne wale admin par. Admin fee ko 1% tak badha sakta hai aur naye deposit rok sakta hai. Woh withdraw band nahi kar sakta aur user ke funds nahi nikaal sakta.",
     },
     {
-      id: "wallet", name: "Wallet", x: 320, y: 370, status: "pending", phase: 6,
-      kya: "MetaMask jaisa browser extension. Private key iske andar rehti hai aur transaction yahin sign hoti hai.",
+      id: "wallet", name: "Wallet", x: 320, y: 370, status: "done", phase: 6,
+      kya: "TokenPocket ya MetaMask jaisa browser extension. Private key iske andar rehti hai aur transaction yahin sign hoti hai.",
       kyun: "Iske bina koi transaction sign nahi hogi. Key website ke paas hoti, to website hack hote hi funds chale jaate.",
       tech: {
         used: "Browser wallet aur Ethers.js v6",
         why: "User apni key khud rakhta hai. Ethers v6 amounts ko native BigInt mein deta hai.",
         rejected: "Custodial wallet: user ki key hamare server par hoti.",
       },
-      files: [],
+      files: ["web/lib/wallet.tsx", "web/lib/transaction.ts"],
       q: "Kya website wallet se private key padh sakti hai?",
       a: "Nahi. Website sirf request bhejti hai. Wallet woh request user ko dikhata hai, aur user approve kare tabhi sign karta hai. Key wallet se bahar nahi aati.",
     },
     {
-      id: "ui", name: "Next.js UI", x: 320, y: 220, status: "pending", phase: 6,
+      id: "ui", name: "Next.js UI", x: 320, y: 220, status: "building", phase: 6,
       kya: "Woh website jo user dekhta hai: Vault, History, Admin aur Architecture pages.",
       kyun: "Iske bina user ko explorer par haath se functions call karne padenge, bina fee preview aur bina saaf error message ke.",
       tech: {
@@ -43,7 +43,7 @@ globalThis.KOSHA_MAP = {
         why: "UI aur API ek hi project mein rehte hain aur saath deploy hote hain.",
         rejected: "Vite React SPA: API ke liye alag server chahiye hota.",
       },
-      files: [],
+      files: ["web/app/page.tsx", "web/components/DepositForm.tsx", "web/components/RedeemForm.tsx", "web/components/AdminPanels.tsx", "web/lib/vault.tsx"],
       q: "Admin button chhupa diya. Kya admin function safe ho gaya?",
       a: "Nahi. Button chhupana sirf UX hai. Koi bhi contract ko seedha call kar sakta hai. Asli rok contract ka role check hai.",
     },
@@ -95,7 +95,7 @@ globalThis.KOSHA_MAP = {
         why: "Provider badalna ho to code nahi, sirf config badlegi.",
         rejected: "Apna BSC node: bada disk aur server kharcha, demo ke liye zaroori nahi.",
       },
-      files: ["contracts/script/DeployVault.s.sol", "contracts/test/YieldVaultFork.t.sol"],
+      files: ["contracts/script/DeployVault.s.sol", "contracts/test/YieldVaultFork.t.sol", "web/lib/chain.ts"],
       q: "RPC jhooth bole to kya ho sakta hai?",
       a: "Woh galat balance ya preview dikha sakta hai, ya transaction aage na bheje. Lekin user ki signature ke bina transaction nahi bana sakta.",
     },
@@ -126,8 +126,8 @@ globalThis.KOSHA_MAP = {
       a: "Use shares current price par milte hain. Vault mein 110 dUSDT aur 100 shares hon, to price 1.10 hai. Ravi 110 dUSDT deta hai aur 100 shares leta hai. Asha ke 100 shares ab bhi 110 dUSDT ke hain.",
     },
     {
-      id: "gha", name: "GitHub Actions", x: 320, y: 520, status: "building", phase: 4,
-      kya: "Har push par GitHub ke server par format check, build, tests aur Slither chalate hain.",
+      id: "gha", name: "GitHub Actions", x: 320, y: 520, status: "done", phase: 4,
+      kya: "Har push par GitHub ke server par contracts ke tests aur Slither, aur website ka lint, tests aur build chalte hain.",
       kyun: "Iske bina toota hua code bina kisi ke dekhe main branch mein aa sakta hai.",
       tech: {
         used: "GitHub Actions",
@@ -227,12 +227,12 @@ globalThis.KOSHA_MAP = {
 
   phases: [
     { n: 0, title: "Setup", status: "done", built: ["Repo layout, .gitignore aur .env.example", "Ye visual map, playground aur uska check script"], tech: ["Git", "HTML, CSS, JavaScript", "Node.js (check script)"] },
-    { n: 1, title: "Token", status: "done", built: ["DemoUSDT contract: claim, cooldown, owner mint, supply cap", "10 unit tests"], tech: ["Solidity", "Foundry", "OpenZeppelin"] },
+    { n: 1, title: "Token", status: "done", built: ["DemoUSDT contract: claim, cooldown, owner mint, supply cap", "15 unit tests"], tech: ["Solidity", "Foundry", "OpenZeppelin"] },
     { n: 2, title: "Vault", status: "done", built: ["YieldVault contract: shares, fee, dheere khulta yield, roles, pause", "38 unit tests aur mainnet fork test"], tech: ["ERC-4626", "AccessControl", "Fork testing"] },
     { n: 3, title: "Security", status: "done", built: ["8 fuzz tests, 5 invariants, 3 attacks", "Slither run aur self-review document"], tech: ["Foundry fuzz aur invariant testing", "Slither"] },
-    { n: 4, title: "CI aur mainnet deploy", status: "building", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC mainnet"] },
+    { n: 4, title: "CI aur mainnet deploy", status: "done", built: ["CI pipeline aur deploy script", "Verified contracts"], tech: ["GitHub Actions", "BSC mainnet"] },
     { n: 5, title: "Indexer aur API", status: "pending", built: ["Event sync, history aur stats API"], tech: ["Next.js", "Ethers.js v6", "Neon Postgres", "Drizzle ORM"] },
-    { n: 6, title: "Frontend", status: "pending", built: ["Vault, History, Admin aur Architecture pages"], tech: ["React", "Tailwind CSS"] },
+    { n: 6, title: "Frontend", status: "building", built: ["Vault, Admin aur Architecture pages", "History page Phase 5 ke baad"], tech: ["React", "Tailwind CSS"] },
     { n: 7, title: "Ship", status: "pending", built: ["Live site, poora README, interview prep"], tech: ["Vercel"] },
   ],
 };

@@ -1,6 +1,6 @@
 # Phase 4: CI aur mainnet deploy
 
-Status: vault deploy ho gaya. Pehla CI run baaki hai.
+Status: poora. Vault deploy ho gaya aur pehla CI run green hai.
 
 - Vault: `0xE88a4606cefB0d8EadE96E902D3f00D890283572`, block 141172162
 - Sourcify: `exact_match`
@@ -58,3 +58,42 @@ Deploy se pehle anvil ne mainnet ki local copy banayi. Asli dUSDT, admin aur fee
 
 Laptop par test pass hona kaafi nahi, kyunki koi test chalana bhool sakta hai. CI har push par khali
 machine par sab kuch zero se chalata hai.
+
+## Map update
+
+```
+GitHub push --> GitHub Actions [NEW] --> contracts ke tests + Slither
+deployments.json [NEW] --> tests, deploy script, website
+BSC RPC [NEW] --> dUSDT, YieldVault [LIVE]
+```
+
+## Technology
+
+| Naam | Kya hai | Kyun chuna | Kya nahi chuna |
+| --- | --- | --- | --- |
+| GitHub Actions | Push par chalne wali machine | Repo mein built-in | Jenkins: apna server chahiye |
+| Foundry script | Solidity mein likha deploy | Wahi bhasha aur tool jo tests mein hai | Alag JavaScript deploy script |
+| Sourcify | Source verification | Free, bina API key | Sirf BscScan par bharosa |
+| Gas snapshot | Har test ki gas ki list | Gas badle to turant dikhta hai | Haath se naapna |
+
+## Proof
+
+| Kya chalaya | Result |
+| --- | --- |
+| CI run 51532252919, job `tests` | green |
+| CI run 51532252919, job `slither` | green |
+| `forge test` | 73 pass, 0 fail, 1 skip (fork test, RPC URL ke bina) |
+| Fork tests RPC URL ke saath | 2 pass, live vault ke saath |
+| Sourcify | token aur vault dono `exact_match` |
+
+## Files to read
+
+1. `.github/workflows/ci.yml`
+2. `contracts/script/DeployVault.s.sol`
+3. `deployments.json`
+
+## Check
+
+1. ABI aur bytecode mein kya fark hai? Chain par kaunsa jaata hai?
+2. Verification ke liye compiler settings same kyun honi chahiye?
+3. CI green hai, phir bhi contract mein bug ho sakta hai. Kaise?

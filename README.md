@@ -12,8 +12,8 @@ dUSDT than they deposited, minus a small withdrawal fee.
 
 ## Status
 
-The demo token and the vault are live on BSC mainnet. The web app is still to
-come.
+The demo token and the vault are live on BSC mainnet. The web app runs locally.
+Its History page, the indexer and the public deployment are still to come.
 
 | Contract | BSC mainnet |
 | --- | --- |
@@ -52,6 +52,36 @@ forge test
 ```
 
 Set `BSC_RPC_URL` to also run the fork tests against the deployed contracts.
+
+## Web app
+
+Needs Node.js 22.18 or newer.
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in a browser with a wallet extension. The app has
+three pages:
+
+- **Vault:** claim dUSDT, deposit, redeem, and see the share price, the value of
+  your shares and the fee before you sign.
+- **Admin:** add yield, pause deposits, change the fee and its recipient. Only
+  shown to wallets that hold the role, and the contract checks it again.
+- **Architecture:** the same map as `docs/learn`.
+
+Balances and prices are always read from the chain. Every approval is for the
+exact amount. Deposits and redemptions are cancelled if the result is more than
+0.5% below the quote. To use another public RPC, set `NEXT_PUBLIC_BSC_RPC_URL` in
+`web/.env.local`.
+
+```sh
+npm run lint
+npm test
+npm run build
+```
 
 ## Security
 
