@@ -3,6 +3,10 @@
     "dUSDT": {
       "address": "0x95E39e3bB456F49078855C3d6Dee02563Ea286B0",
       "block": 141165270
+    },
+    "vault": {
+      "address": "0xE88a4606cefB0d8EadE96E902D3f00D890283572",
+      "block": 141172162
     }
   }
 }

@@ -12,13 +12,15 @@ dUSDT than they deposited, minus a small withdrawal fee.
 
 ## Status
 
-The demo token is live on BSC mainnet. The vault is written and unit tested, but
-not deployed. Fuzz and invariant tests, the security self-review and the web app
-are still to come.
+The demo token and the vault are live on BSC mainnet. The web app is still to
+come.
 
 | Contract | BSC mainnet |
 | --- | --- |
 | DemoUSDT | [`0x95E39e3bB456F49078855C3d6Dee02563Ea286B0`](https://bscscan.com/address/0x95E39e3bB456F49078855C3d6Dee02563Ea286B0) |
+| YieldVault | [`0xE88a4606cefB0d8EadE96E902D3f00D890283572`](https://bscscan.com/address/0xE88a4606cefB0d8EadE96E902D3f00D890283572) |
+
+Both have an exact source match on [Sourcify](https://sourcify.dev).
 
 ## Visual map
 
@@ -49,7 +51,15 @@ npm install
 forge test
 ```
 
-Set `BSC_RPC_URL` to also run the fork test against the deployed token.
+Set `BSC_RPC_URL` to also run the fork tests against the deployed contracts.
+
+## Security
+
+The vault has unit, fuzz and invariant tests, plus tests that run an inflation
+attack, a yield sandwich and a reentrancy attack against a deliberately weak
+vault and then against this one. Roles, trust assumptions, Slither findings and
+known limits are in [`docs/AUDIT.md`](docs/AUDIT.md). It is a self-review, not an
+independent audit.
 
 ## Layout
 
@@ -59,7 +69,7 @@ Set `BSC_RPC_URL` to also run the fork test against the deployed token.
 | `web/` | Next.js app, API routes, indexer, database schema |
 | `docs/learn/` | Visual project map |
 | `docs/notes/` | Learning notes, one per phase |
-| `docs/AUDIT.md` | Security self-review, written in Phase 3 |
+| `docs/AUDIT.md` | Security self-review |
 
 ## Secrets
 
