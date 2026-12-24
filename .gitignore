@@ -17,6 +17,7 @@ contracts/lcov.info
 # Node and Next.js
 node_modules/
 .next/
+next-env.d.ts
 .vercel/
 *.tsbuildinfo
 npm-debug.log*

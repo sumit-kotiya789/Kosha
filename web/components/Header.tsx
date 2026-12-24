@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { WalletButton } from "./WalletButton";
+
+const PAGES = [
+  { href: "/", name: "Vault" },
+  { href: "/admin", name: "Admin" },
+  { href: "/architecture", name: "Architecture" },
+];
+
+export function Header() {
+  const path = usePathname();
+  return (
+    <header className="bg-cloth text-white [&_:focus-visible]:outline-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:block focus:px-6 focus:py-3">
+        Skip to content
+      </a>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4 sm:px-6">
+        <Link href="/" className="flex min-h-11 items-center font-head text-3xl leading-none font-semibold">
+          <span lang="hi" aria-hidden="true" className="mr-2 opacity-80">
+            कोश
+          </span>
+          Kosha
+        </Link>
+        <nav aria-label="Main" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          {PAGES.map((page) => (
+            <Link
+              key={page.href}
+              href={page.href}
+              aria-current={path === page.href ? "page" : undefined}
+              className="flex min-h-11 items-center border-b-2 border-transparent px-3 hover:border-white/60 aria-[current]:border-white aria-[current]:font-semibold"
+            >
+              {page.name}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto">
+          <WalletButton />
+        </div>
+      </div>
+      <div className="stitch" />
+    </header>
+  );
+}

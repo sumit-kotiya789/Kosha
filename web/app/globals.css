@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f5f4, #14191a);
+  --card: light-dark(#ffffff, #1d2425);
+  --ink: light-dark(#1b2426, #e8eeed);
+  --soft: light-dark(#55646a, #a3b2b4);
+  --line: light-dark(#cfd8d8, #36423f);
+  --zone: light-dark(#e6ecea, #192021);
+  --cloth: #9b1c2b;
+  --active: light-dark(#9b1c2b, #ff8d92);
+  --active-soft: light-dark(#fbecec, #3a1f23);
+  --building: light-dark(#8a5300, #f2b84b);
+  --done: light-dark(#13693f, #6fd39d);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-zone: var(--zone);
+  --color-cloth: var(--cloth);
+  --color-active: var(--active);
+  --color-active-soft: var(--active-soft);
+  --color-building: var(--building);
+  --color-done: var(--done);
+  --font-sans: var(--font-mukta), system-ui, sans-serif;
+  --font-head: var(--font-eczar), Georgia, serif;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-eczar), Georgia, serif;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--active);
+    outline-offset: 2px;
+  }
+}
+
+.stitch {
+  height: 10px;
+  background: repeating-linear-gradient(115deg, #fff 0 3px, transparent 3px 18px);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
