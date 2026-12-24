@@ -6,6 +6,7 @@ import { WalletButton } from "./WalletButton";
 
 const PAGES = [
   { href: "/", name: "Vault" },
+  { href: "/history", name: "History" },
   { href: "/admin", name: "Admin" },
   { href: "/architecture", name: "Architecture" },
 ];
@@ -24,13 +25,13 @@ export function Header() {
           </span>
           Kosha
         </Link>
-        <nav aria-label="Main" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+        <nav aria-label="Main" className="order-last -mx-2 flex w-full flex-wrap sm:order-none sm:mx-0 sm:w-auto sm:gap-1">
           {PAGES.map((page) => (
             <Link
               key={page.href}
               href={page.href}
               aria-current={path === page.href ? "page" : undefined}
-              className="flex min-h-11 items-center border-b-2 border-transparent px-3 hover:border-white/60 aria-[current]:border-white aria-[current]:font-semibold"
+              className="flex min-h-11 items-center border-b-2 border-transparent px-2 hover:border-white/60 aria-[current]:border-white aria-[current]:font-semibold sm:px-3"
             >
               {page.name}
             </Link>

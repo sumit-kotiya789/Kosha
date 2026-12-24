@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ClaimForm } from "@/components/ClaimForm";
 import { DepositForm } from "@/components/DepositForm";
 import { RedeemForm } from "@/components/RedeemForm";
-import { Entry, Ledger, Panel } from "@/components/ui";
+import { Choice, Entry, Ledger, Panel } from "@/components/ui";
 import { formatDeduction, formatPercent, formatPrice, formatShares, formatTokens, formatWait } from "@/lib/format";
 import { useVault } from "@/lib/vault";
 
@@ -47,19 +47,7 @@ function MoveFunds() {
   const [mode, setMode] = useState<"deposit" | "redeem">("deposit");
   return (
     <Panel title="Move funds">
-      <div role="group" aria-label="Choose an action" className="mb-5 grid grid-cols-2 gap-1 rounded-md bg-zone p-1">
-        {(["deposit", "redeem"] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={mode === name}
-            onClick={() => setMode(name)}
-            className="min-h-11 rounded capitalize aria-pressed:bg-card aria-pressed:font-semibold aria-pressed:text-active aria-pressed:shadow-sm"
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <Choice label="Choose an action" options={{ deposit: "Deposit", redeem: "Redeem" }} value={mode} onChange={setMode} />
       {mode === "deposit" ? <DepositForm /> : <RedeemForm />}
     </Panel>
   );

@@ -64,3 +64,23 @@ export function Field({ id, label, hint, problem, onMax, ...props }: FieldProps)
     </div>
   );
 }
+
+type ChoiceProps<T extends string> = { label: string; options: Record<T, string>; value: T; onChange: (value: T) => void };
+
+export function Choice<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
+  return (
+    <div role="group" aria-label={label} className="mb-5 grid grid-cols-2 gap-1 rounded-md bg-zone p-1">
+      {(Object.keys(options) as T[]).map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={value === name}
+          onClick={() => onChange(name)}
+          className="min-h-11 rounded aria-pressed:bg-card aria-pressed:font-semibold aria-pressed:text-active aria-pressed:shadow-sm"
+        >
+          {options[name]}
+        </button>
+      ))}
+    </div>
+  );
+}
